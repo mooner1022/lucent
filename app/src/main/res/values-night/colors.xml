@@ -32,9 +32,7 @@
     <color name="note_green">#1F3327</color>
     <color name="note_white">#26282D</color>
     <color name="note_edge">#1AFFFFFF</color>
+    <color name="note_fill">#14FFFFFF</color>
 
     <color name="scrim">#94000000</color>
-
-    <color name="logo_top">#070A20</color>
-    <color name="logo_bottom">#182159</color>
 </resources>

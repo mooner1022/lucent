@@ -63,7 +63,7 @@
     <dimen name="presence_dot">14dp</dimen>
     <dimen name="presence_dot_ring">3dp</dimen>
 
-    <!-- 말 아래의 할 일 단추(복사, 글 고르기): 누르는 자리는 control(40), 그림은 안쪽 여백을 뺀 18dp. 그림의 왼쪽 끝이 글에 맞도록 그 여백만큼 당긴다. -->
+    <!-- 말 아래의 단추(복사): 누르는 자리는 control(40), 그림은 안쪽 여백을 뺀 18dp. 그림의 왼쪽 끝이 글에 맞도록 그 여백만큼 당긴다. -->
     <dimen name="action_pad">11dp</dimen>
     <dimen name="action_pull">-11dp</dimen>
     <!-- 머리말 단추에 얹는 작은 점(맡은 일이 돌거나 나를 기다린다). -->

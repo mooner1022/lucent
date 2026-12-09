@@ -42,7 +42,6 @@
     <string name="chat_jump_latest">새 메시지</string>
     <string name="chat_jump_end">맨 아래로</string>
     <string name="message_copy">복사</string>
-    <string name="message_select">글 고르기</string>
     <string name="chat_typing">%1$s, 쓰는 중이에요</string>
     <string name="chat_working">%1$s, 일하는 중이에요</string>
     <!-- 대화 끝의 "지금 하는 중" 줄: 지난 시간 · 하는 일 -->

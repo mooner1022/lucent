@@ -12,7 +12,7 @@ Lucia(홈서버에서 도는 1인용 비서 에이전트)의 안드로이드 클
 - 루시아의 얼굴: 루시아가 스스로 정한 프로필 그림을 받아 머리말·대화 줄·메모·빈 화면·알림에 쓴다. 정한 그림이 없으면 앱의 기본 모습이다([`design.md`](design.md) 10장).
 - 한 대화: 데스크톱 앱 등 다른 기기에서 한 말과 그 답도 같은 타임라인에 보인다(그 기기를 말풍선 위에 적는다). 대화 화면을 보면 봤다고 알리고(`seen`), 다른 기기에서 본 알림은 치운다([`push.md`](push.md)).
 - 맡은 일과 에이전트: 루시아가 맡은 일, 일을 맡기거나 의견을 묻는 다른 에이전트, 둘이 나눈 대화방을 본다(맡은 일 자리, 멀티 에이전트를 아는 데몬일 때만). 지금 끝나지 않은 일은 머리말의 "지금" 단추(넓은 화면에서는 옆 판, 펼친 폴더블의 폭에서는 옆에서 들어오는 시트)로 바로 본다. 읽기만 하고, 만들기·멈추기·끼어들기는 데몬의 관리 화면에서 한다([`design.md`](design.md) 6·8장).
-- 메모: 루시아와 함께 붙여 두는 스티커 메모(사양 6.8). 종이를 눌러 고치고, 색을 고르고, 떼어 낸다. 데몬과 맞추는 일은 `NotesStore`가 하고(메모는 40장까지), 기기에는 `files/notes.json` 하나만 둔다.
+- 메모: 루시아와 함께 붙여 두는 스티커 메모(사양 6.8). 붙여 둔 종이의 글은 마크다운으로 그린다(고칠 때는 쓴 글 그대로). 종이를 눌러 고치고, 색을 고르고, 떼어 낸다. 데몬과 맞추는 일은 `NotesStore`가 하고(메모는 40장까지), 기기에는 `files/notes.json` 하나만 둔다.
 - 휴대폰 기능: 사용자가 켠 것만 루시아에게 내준다. 지금 위치, 휴대폰에 온 알림 읽기, 답장 단추가 있는 메신저 알림에 답장(보내기 전에 묻는다). [`phone-tools.md`](phone-tools.md)
 - 연결: WebSocket(`/v1/ws`)과 HTTP(`/v1/...`). 집 안(LAN·VPN)과 밖(공개 주소)을 둘 다 저장해 두고 닿는 쪽으로 붙는다.
 - 끊김: `seq`·`ack`·`hello.resume`으로 놓친 프레임을 이어 받고, 앱이 꺼져 있으면 FCM이 깨운다(설정 필요, [`push.md`](push.md)).
@@ -59,7 +59,7 @@ python3 -m venv .venv && .venv/bin/pip install -r tools/fake-lucia/requirements.
 | `ui/notes` | 메모 자리(`NotesPane`: 종이를 쌓아 보이고 "새 메모"), 고치는 시트(`NoteSheet`), 종이의 색과 얼굴(`NoteLook`) |
 | `ui/handover` | 브라우저 화면 넘겨받기(`HandoverActivity`, 그림을 보이고 누른 자리를 되돌리는 `FrameView`·`FrameMap`) |
 | `ui/setup`, `ui/settings` | 처음 설정 화면(서버 주소, 토큰, 푸시의 Firebase 값), 설정 자리(`SettingsPane`) |
-| `ui/common` | 마크다운(`Markdown`)과 그 속의 표(`MarkdownTable`), 이모지 제거(`Plain`), 커스텀 이모지 그리기(`EmojiSpans`), 바텀 시트(`SheetDialog`, `CommandSheet`), 묶음과 줄(`Sections`, `Rows`), 파일 받기(`FileActions`)와 미리보기 시트(`FilePreview`: 그림·마크다운·글·PDF), PDF 쪽 그리기(`PdfPages`), 그림을 크게 보는 화면(`ImageViewerActivity`), 루시아의 얼굴을 눌러 프로필 그림 크게 보기(`FaceViewer`), 글 고르기 시트(`TextSheet`), 위아래 끝이 스러지는 목록(`EdgeFadeRecyclerView`), 잠깐 뜨는 안내(`Peeks`, StarLight와 같은 PeekAlert 라이브러리: `app/libs/PeekAlert-release.aar`), 답장 물음 시트(`ReplyAskSheet`), 값 입력창, 시스템 막대·여백(`Insets.kt`), 일하는 중의 꽃(`BlossomView`), 움직임(`Motion`)과 햅틱(`Haptics`) |
+| `ui/common` | 마크다운(`Markdown`)과 그 속의 표(`MarkdownTable`), 이모지 제거(`Plain`), 커스텀 이모지 그리기(`EmojiSpans`), 바텀 시트(`SheetDialog`, `CommandSheet`), 묶음과 줄(`Sections`, `Rows`), 파일 받기(`FileActions`)와 미리보기 시트(`FilePreview`: 그림·마크다운·글·PDF), PDF 쪽 그리기(`PdfPages`), 그림을 크게 보는 화면(`ImageViewerActivity`), 루시아의 얼굴을 눌러 프로필 그림 크게 보기(`FaceViewer`), 대화의 글을 길게 눌러 고르기(`SelectableText`), 위아래 끝이 스러지는 목록(`EdgeFadeRecyclerView`), 잠깐 뜨는 안내(`Peeks`, StarLight와 같은 PeekAlert 라이브러리: `app/libs/PeekAlert-release.aar`), 답장 물음 시트(`ReplyAskSheet`), 값 입력창, 시스템 막대·여백(`Insets.kt`), 일하는 중의 꽃(`BlossomView`), 움직임(`Motion`)과 햅틱(`Haptics`) |
 
 ## 디자인
 
@@ -68,7 +68,6 @@ python3 -m venv .venv && .venv/bin/pip install -r tools/fake-lucia/requirements.
 
 ## 아직 정해지지 않은 것
 
-- **로고·심볼(앱 아이콘)**: 자리표시다. `res/drawable/ic_logo_placeholder.xml`만 바꾸면 된다. 기본 아바타와 큰 초상은 캐릭터 그림에서 잘라 쓴다(`res/drawable-nodpi/lucia_avatar.webp`, `lucia_portrait.webp`). 루시아가 프로필 그림을 정하면 그 그림이 대신 보인다.
 - Firebase 설정(`google-services.json`)은 저장소에 없다. 받은 그대로 빌드한 앱에서는 처음 설정 화면(나중에는 설정 → 알림 → 푸시)에서 그 파일을 불러오거나 값을 직접 넣는다. 빌드에 넣어 두려면 빌드 종류의 폴더에 둔다([`push.md`](push.md)).
 - 휴대폰 기능을 앱이 닫혀 있을 때도 부르게 하기: 지금은 Lucent가 열려 있을 때(와 그 뒤 30초)만 연결돼 있다([`phone-tools.md`](phone-tools.md)).
 - 글 속의 움직이는 이모지(지금은 첫 장면만 보인다)와 글·스티커를 한 메시지로 보내기([`emotes.md`](emotes.md)).

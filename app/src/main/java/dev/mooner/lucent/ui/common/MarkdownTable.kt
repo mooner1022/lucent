@@ -31,8 +31,8 @@ object MarkdownTable {
         table.rows.map { row -> row.map(markdown::prepare) },
     )
 
-    /** [onLongClick]을 주면 칸을 길게 눌렀을 때 부른다(대화에서 말의 할 일을 띄운다). */
-    fun view(context: Context, markdown: Markdown, table: Prepared, onLongClick: View.OnLongClickListener? = null): View {
+    /** [selectable]이면 칸의 글을 길게 눌러 고를 수 있다([SelectableText], 대화). 칸마다 따로 고른다. */
+    fun view(context: Context, markdown: Markdown, table: Prepared, selectable: Boolean = false): View {
         val res = context.resources
         val gap = res.getDimensionPixelSize(R.dimen.table_gap) / 2
         val headPad = res.getDimensionPixelSize(R.dimen.table_head_pad)
@@ -58,7 +58,7 @@ object MarkdownTable {
                         val vertical = if (header) headPad else cellPad
                         setPadding(if (column == 0) 0 else gap, vertical, if (column == cells.lastIndex) 0 else gap, vertical)
                         markdown.show(this, cell)
-                        if (onLongClick != null) setOnLongClickListener(onLongClick)
+                        if (selectable) SelectableText.on(this, links = true)
                     },
                 )
             }

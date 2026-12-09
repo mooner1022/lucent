@@ -2,4 +2,6 @@
 <resources>
     <!-- 사라지는 중인 뷰의 표시(Motion.pop). -->
     <item name="motion_leaving" type="id"/>
+    <!-- 길게 눌러 고를 수 있게 해 둔 글 칸(SelectableText)의 표. -->
+    <item name="selectable_text" type="id"/>
 </resources>

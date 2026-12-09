@@ -447,7 +447,6 @@ button.row:active{background:var(--fill-2)}
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V7a2 2 0 0 1 2-2h8"/></symbol>
-<symbol id="i-select" viewBox="0 0 24 24"><path d="M4 7h8M4 12h5M4 17h8M16 5h4M18 5v14M16 19h4"/></symbol>
 <symbol id="i-tasks" viewBox="0 0 24 24"><path d="M3.5 6.5L5 8l3-3M3.5 16.5L5 18l3-3M12 6.5h8.5M12 16.5h8.5"/></symbol>
 <symbol id="i-smile" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="6"/><path d="M8.5 14.2s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8"/><path d="M9 9.6v.1M15 9.6v.1" stroke-width="2.4"/></symbol>
 <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><rect x="13" y="4.5" width="5" height="5" rx="1.8"/><rect x="5.5" y="14.5" width="5" height="5" rx="1.8"/></symbol>
@@ -639,7 +638,7 @@ const more = html => `<div class="lu" style="margin-top:8px">${html}</div>`;
 const act = (last, n, steps) => `<div class="act"><button data-act="fold">${I('check', 16)}<span>${last}</span>${n ? `<em>외 ${n}단계</em>` : ''}${n ? `<svg class="i chev" width="16" height="16"><use href="#i-chev"/></svg>` : ''}</button><div class="steps"><div><ul>${steps.map(s => `<li>${s}</li>`).join('')}</ul></div></div></div>`;
 const working = (t, since) => `<div class="work">${bloom(20)}<span>${t} · <span class="num el" data-since="${Date.now() - since * 1000}">${elapsed(since)}</span></span></div>`;
 const file = (name, meta) => `<div class="file">${I('file', 22)}<div><b>${name}</b><span>${meta}</span></div><button class="ib sm" aria-label="저장">${I('down', 20)}</button></div>`;
-const actions = () => `<div class="acts"><button class="ib" data-act="copy" aria-label="복사">${I('copy', 18)}</button><button class="ib" aria-label="글 고르기">${I('select', 18)}</button></div>`;
+const actions = () => `<div class="acts"><button class="ib" data-act="copy" aria-label="복사">${I('copy', 18)}</button></div>`;
 const closed = (ok, res, title, detail) => `<div class="closed"><button data-act="fold"><span class="${ok ? 'ok' : 'no'}" style="flex:none;display:grid">${I(ok ? 'check' : 'x', 20)}</span><b>${res}</b><span>${title}</span><svg class="i chev" width="18" height="18"><use href="#i-chev"/></svg></button><div class="steps"><div><p>${detail}</p></div></div></div>`;
 const card = () => `<div class="card pending" data-card>
   <span class="tag"><i></i>확인 필요</span><h4>메일 보내기</h4>
@@ -826,7 +825,7 @@ $('#partsGrid').innerHTML = `
   <div class="tile-doc"><small>묶음과 줄</small><div class="grp">${setRow('shield', '권한 모드', '기본')}${setRow('clock', '알림 기록', '', { sw: true, note: '이틀 동안 기록해요' })}${setRow('out', '연결 해제', '', { dng: true, go: false })}</div></div>
   <div class="tile-doc"><small>입력 칸</small><label class="fld" style="margin-top:0"><span>서버 주소</span><div class="inp"><input value="http://192.168.0.10:8790" spellcheck="false"></div></label><div style="margin-top:14px">${composer().replace('class="cw"', 'class="cw" style="padding:0"')}</div></div>
   <div class="tile-doc"><small>메모 — 색 다섯, 루시아가 붙인 것은 아래에 표시</small><div class="notes">${[NOTES[0], NOTES[1], NOTES[2], NOTES[4]].map(n => note(...n).replace(' data-act="note"', '')).join('')}</div></div>
-  <div class="tile-doc" style="grid-column:1/-1"><small>아이콘 한 벌 — 24 격자, 굵기 1.75, 둥근 끝</small><div class="rowx" style="gap:14px;color:var(--text-2)">${['chat', 'tasks', 'note', 'set', 'pulse', 'list', 'users', 'rooms', 'plus', 'up', 'more', 'smile', 'copy', 'select', 'check', 'x', 'shield', 'spark', 'pin', 'bell', 'clock', 'reply', 'cloud', 'eye', 'link', 'server', 'file', 'down', 'alert', 'refresh', 'screen'].map(n => I(n, 22)).join('')}</div></div>`;
+  <div class="tile-doc" style="grid-column:1/-1"><small>아이콘 한 벌 — 24 격자, 굵기 1.75, 둥근 끝</small><div class="rowx" style="gap:14px;color:var(--text-2)">${['chat', 'tasks', 'note', 'set', 'pulse', 'list', 'users', 'rooms', 'plus', 'up', 'more', 'smile', 'copy', 'check', 'x', 'shield', 'spark', 'pin', 'bell', 'clock', 'reply', 'cloud', 'eye', 'link', 'server', 'file', 'down', 'alert', 'refresh', 'screen'].map(n => I(n, 22)).join('')}</div></div>`;
 
 // ───────── 토큰 견본 ─────────
 const SW = [['canvas', '바탕', '글이 바로 놓이는 곳'], ['fill-1', '채운 면', '묶음, 입력창, 파일 줄'], ['fill-2', '눌린 면', '눌림, 면 위의 면'], ['fill-3', '자리', '꺼진 스위치, 손잡이'], ['raised', '뜬 면', '대기 카드, 시트, 메뉴, 바'], ['fill-r', '뜬 면 위의 면', '시트 안의 묶음, 카드 안의 글'], ['line', '선', '줄 사이, 지나가는 머리말'],

@@ -45,6 +45,7 @@
     <color name="note_green">#DDF1E1</color>
     <color name="note_white">#F1F1EE</color>
     <color name="note_edge">#1416181C</color>
+    <color name="note_fill">#0F16181C</color>         <!-- 종이 위의 면: 글 속의 코드 -->
 
     <color name="scrim">#5C101216</color>
     <color name="notification_accent">#5B5BD6</color>
@@ -53,7 +54,6 @@
     <color name="viewer_backdrop">#0B0C0E</color>
     <color name="on_viewer">#FFFFFF</color>
 
-    <!-- 앱 아이콘(자리표시)의 바탕. -->
-    <color name="logo_top">#111845</color>
-    <color name="logo_bottom">#2B3C8A</color>
+    <!-- 앱 아이콘의 바탕: 붓꽃색(accent와 같은 값). 아이콘은 테마를 따르지 않는다. -->
+    <color name="logo_ground">#5B5BD6</color>
 </resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   루시아의 말: 말풍선 없이 바탕에 바로 쓴다. 폭을 다 쓰므로 코드·표·목록이 좁아지지 않는다.
-  묶음의 첫 말 위에만 머리 줄(작은 얼굴 · 굵은 이름 · 시각)이 놓이고, 대화의 맨 끝 말 아래에만 할 일(복사, 글 고르기)이 놓인다.
+  묶음의 첫 말 위에만 머리 줄(작은 얼굴 · 굵은 이름 · 시각)이 놓이고, 대화의 맨 끝 말 아래에만 통째로 복사하는 단추가 놓인다.
 -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -97,7 +97,7 @@
         android:visibility="gone"
         tools:text="[스티커: 축하]"/>
 
-    <!-- 맨 끝 말로 할 수 있는 일. 앞의 말은 길게 눌러 같은 일을 한다. 아이콘은 글의 왼쪽 끝에 맞춘다(단추의 안쪽 여백만큼 당긴다). -->
+    <!-- 맨 끝 말을 통째로 복사한다. 일부만 고르려면 글을 길게 누른다(SelectableText). 아이콘은 글의 왼쪽 끝에 맞춘다(단추의 안쪽 여백만큼 당긴다). -->
     <LinearLayout
         android:id="@+id/actions"
         android:layout_width="wrap_content"
@@ -113,11 +113,5 @@
             style="@style/MessageAction"
             android:contentDescription="@string/message_copy"
             android:src="@drawable/ic_copy"/>
-
-        <ImageButton
-            android:id="@+id/select"
-            style="@style/MessageAction"
-            android:contentDescription="@string/message_select"
-            android:src="@drawable/ic_select"/>
     </LinearLayout>
 </LinearLayout>

@@ -19,6 +19,7 @@ import dev.mooner.lucent.databinding.ViewNoteAddBinding
 import dev.mooner.lucent.databinding.ViewNotesBinding
 import dev.mooner.lucent.protocol.Notes
 import dev.mooner.lucent.ui.common.Haptics
+import dev.mooner.lucent.ui.common.Markdown
 import dev.mooner.lucent.ui.common.Peeks
 import dev.mooner.lucent.ui.main.TabPage
 import dev.mooner.lucent.ui.main.TabPane
@@ -31,6 +32,8 @@ import kotlinx.coroutines.launch
  *
  * - 종이는 두 줄(자리가 `wide_min_width`보다 넓으면 세 줄)로 쌓는다. 목록의 차례(가장 최근에 바뀐 것이 앞)대로, 다음 종이를
  *   그때 가장 짧은 줄에 놓는다. 그래서 새로 바뀐 것이 어느 줄에서든 위에 온다. 많아야 40장이라 한꺼번에 그린다.
+ * - 종이의 글은 마크다운으로 그린다([Markdown.renderOn]: 굵게, 목록, 코드, 링크. 표는 가르지 않는다). 고치는 시트에서는
+ *   쓴 글 그대로다.
  * - 종이의 색은 메모의 내용이다(`note_*`). 루시아가 붙인 메모에만 얼굴과 "Lucia가 붙임"이 붙는다. 때는 적지 않는다
  *   (앱은 `updated_at`의 뜻을 읽지 않는다).
  * - 바 위 자리의 도구는 "새 메모" 하나다. 40장이 찼으면 잠잠한 면으로 바뀌고, 누르면 안내만 한다.
@@ -42,6 +45,9 @@ class NotesPane(private val activity: AppCompatActivity, private val hub: Lucent
     private val board = ViewNotesBinding.inflate(activity.layoutInflater, page.body, true)
     private val add = ViewNoteAddBinding.inflate(activity.layoutInflater, page.slot, true)
     private val sheet = NoteSheet(activity, hub)
+
+    /** 종이의 글은 마크다운으로 그린다(커스텀 이모지는 그리지 않는다: 메모는 대화가 아니다). */
+    private val markdown = Markdown(activity, paper = true)
 
     private val gap = activity.resources.getDimensionPixelSize(R.dimen.note_gap)
     private val wideMin = activity.resources.getDimensionPixelSize(R.dimen.wide_min_width)
@@ -153,7 +159,7 @@ class NotesPane(private val activity: AppCompatActivity, private val hub: Lucent
     private fun card(note: Note, lane: ViewGroup, lucia: String): View {
         val card = ItemMemoBinding.inflate(activity.layoutInflater, lane, false)
         card.root.backgroundTintList = NoteLook.tint(activity, note.color)
-        card.text.text = note.text
+        val shown = markdown.renderOn(card.text, note.text)
         card.by.isVisible = note.byLucia
         val by = if (note.byLucia) NoteLook.by(activity, lucia, R.string.notes_by, R.string.notes_by_final) else null
         if (by != null) {
@@ -161,7 +167,7 @@ class NotesPane(private val activity: AppCompatActivity, private val hub: Lucent
             card.byText.text = by
         }
         // 읽어 주는 프로그램에는 글의 앞머리(와 누가 붙였는지)만 알린다. 전부는 열어서 읽는다.
-        val start = note.text.trim().replace(BREAKS, " ").take(DESCRIPTION_LENGTH)
+        val start = shown.toString().trim().replace(BREAKS, " ").take(DESCRIPTION_LENGTH)
         card.root.contentDescription = listOfNotNull(start, by).joinToString()
         card.root.setOnClickListener {
             // 누르는 사이 바뀌었을 수 있으므로 지금의 메모로 연다. 그사이 떼어졌으면 열 것이 없다.

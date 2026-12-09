@@ -306,7 +306,7 @@
         <item name="android:lineSpacingExtra">5dp</item>
     </style>
 
-    <!-- 말 아래의 할 일(복사, 글 고르기): 글보다 옅은 작은 아이콘 단추. -->
+    <!-- 말 아래의 단추(복사): 글보다 옅은 작은 아이콘 단추. -->
     <style name="MessageAction">
         <item name="android:layout_width">@dimen/control</item>
         <item name="android:layout_height">@dimen/control</item>

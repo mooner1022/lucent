@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.transition.TransitionManager
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
@@ -60,8 +61,8 @@ import dev.mooner.lucent.ui.common.Peeks
 import dev.mooner.lucent.ui.common.Plain
 import dev.mooner.lucent.ui.common.PromptDialog
 import dev.mooner.lucent.ui.common.ReplyAskSheet
+import dev.mooner.lucent.ui.common.SelectableText
 import dev.mooner.lucent.ui.common.SheetDialog
-import dev.mooner.lucent.ui.common.TextSheet
 import dev.mooner.lucent.ui.common.enableAppEdgeToEdge
 import dev.mooner.lucent.ui.common.sideInset
 import dev.mooner.lucent.ui.agents.NowSheet
@@ -183,6 +184,12 @@ class ChatActivity : AppCompatActivity(), ChatActions {
     // 대화가 정말 앞에 있는 동안만 받은 것을 봤다고 알린다(사양 12.6). 다른 자리(맡은 일, 메모, 설정)에 가 있거나 그 위에
     // 다른 화면(넘겨받기, 크게 보기)이 덮이면 멈춘다. 처음 설정으로 넘어간 경우(binding 전)에도 허브에는 알려도 된다(볼 대화가 없다).
     private var resumed = false
+
+    /** 고르는 중인 글의 밖을 누르면 고르기가 끝난다([SelectableText]). */
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        SelectableText.touched(currentFocus, event)
+        return super.dispatchTouchEvent(event)
+    }
 
     override fun onResume() {
         super.onResume()
@@ -518,7 +525,12 @@ class ChatActivity : AppCompatActivity(), ChatActions {
         emojiSpans = EmojiSpans(this, hub.expressions)
         markdown = Markdown(this, emojiSpans)
         adapter = ChatAdapter(lifecycleScope, markdown, this, { hub.welcome.value?.conversation }, hub.expressions, emojiSpans)
-        val layout = LinearLayoutManager(this)
+        val layout = object : LinearLayoutManager(this) {
+            // 글을 길게 눌러 고르면 그 글 칸이 초점을 받는다(SelectableText). 손으로 누른 것이면 보고 있던 자리이므로
+            // 초점을 받았다고 목록을 그 줄에 맞춰 옮기지 않는다. 자판으로 옮겨 다닐 때는 그대로 따라간다.
+            override fun onRequestChildFocus(parent: RecyclerView, state: RecyclerView.State, child: View, focused: View?) =
+                parent.isInTouchMode || super.onRequestChildFocus(parent, state, child, focused)
+        }
         binding.messages.layoutManager = layout
         binding.messages.adapter = adapter
         binding.messages.itemAnimator = null
@@ -1122,33 +1134,7 @@ class ChatActivity : AppCompatActivity(), ChatActions {
         }
     }
 
-    /** 말을 길게 누르면 그 말로 할 수 있는 일이 곁에 뜬다: 통째로 복사하거나, 일부만 고를 수 있게 펼쳐 보인다. */
-    override fun onMessageMenu(anchor: android.view.View, item: StoredItem) {
-        if (item.body.isBlank()) return
-        val mine = item.sender == dev.mooner.lucent.data.Sender.USER
-        PopupMenu(this, anchor, if (mine) android.view.Gravity.END else android.view.Gravity.START).apply {
-            menu.add(0, MENU_COPY, 0, R.string.message_copy)
-            menu.add(0, MENU_SELECT, 1, R.string.message_select)
-            setOnMenuItemClickListener {
-                when (it.itemId) {
-                    MENU_COPY -> onCopy(item)
-                    MENU_SELECT -> onSelect(item)
-                }
-                true
-            }
-            show()
-        }
-    }
-
     override fun onCopy(item: StoredItem) = copy(item.body)
-
-    /** 말을 시트에 펼쳐 일부만 고를 수 있게 한다. 대화에 보이던 모양 그대로이고, 고른 글은 글자로 복사된다(이모지는 `:이름:`). */
-    override fun onSelect(item: StoredItem) {
-        val mine = item.sender == dev.mooner.lucent.data.Sender.USER
-        TextSheet.show(this, getString(R.string.message_select)) { view ->
-            if (mine) view.text = emojiSpans.plain(item.body) else markdown.render(view, item.body)
-        }
-    }
 
     override fun onFace() = FaceViewer.open(this, hub.profile.face.value, displayName())
 
@@ -1207,8 +1193,6 @@ class ChatActivity : AppCompatActivity(), ChatActions {
         private const val NEAR_END_PART = 4
         private const val MENU_REFRESH = 1
         private const val MENU_HANDOVER = 3
-        private const val MENU_COPY = 3
-        private const val MENU_SELECT = 4
         private const val TICK_MS = 1_000L
         /** 그림이 잇달아 도착할 때 한 번만 다시 그리도록 모으는 시간. */
         private const val EXPRESSIONS_SETTLE_MS = 150L

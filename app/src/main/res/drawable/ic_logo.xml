@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  로고: 디자인 언어 "맑음"의 다섯 잎 꽃(ic_blossom과 같은 모양, design.md 10·11장). 앱 아이콘의 앞 그림이고, 테마 아이콘의
+  단색 그림도 이것이다. 바탕은 붓꽃색 한 가지(logo_ground)이고 꽃은 흰색이다: 앱 안의 주 단추(붓꽃색 면 위의 흰 그림)와 같다.
+  적응형 아이콘의 108dp 판에 그린다. 꽃의 지름은 약 56dp(24 단위의 꽃을 3.1배)로, 어떤 모양으로 잘려도 남는 가운데 66dp 안에 든다.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="3.1" android:scaleY="3.1" android:translateX="16.8" android:translateY="16.8">
+        <group android:pivotX="12" android:pivotY="12" android:rotation="0">
+            <path android:fillColor="@android:color/white" android:pathData="M12 11c-2.3-2.3-2.3-5.6 0-8 2.3 2.4 2.3 5.7 0 8z"/>
+        </group>
+        <group android:pivotX="12" android:pivotY="12" android:rotation="72">
+            <path android:fillColor="@android:color/white" android:pathData="M12 11c-2.3-2.3-2.3-5.6 0-8 2.3 2.4 2.3 5.7 0 8z"/>
+        </group>
+        <group android:pivotX="12" android:pivotY="12" android:rotation="144">
+            <path android:fillColor="@android:color/white" android:pathData="M12 11c-2.3-2.3-2.3-5.6 0-8 2.3 2.4 2.3 5.7 0 8z"/>
+        </group>
+        <group android:pivotX="12" android:pivotY="12" android:rotation="216">
+            <path android:fillColor="@android:color/white" android:pathData="M12 11c-2.3-2.3-2.3-5.6 0-8 2.3 2.4 2.3 5.7 0 8z"/>
+        </group>
+        <group android:pivotX="12" android:pivotY="12" android:rotation="288">
+            <path android:fillColor="@android:color/white" android:pathData="M12 11c-2.3-2.3-2.3-5.6 0-8 2.3 2.4 2.3 5.7 0 8z"/>
+        </group>
+    </group>
+</vector>

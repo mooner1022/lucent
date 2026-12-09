@@ -57,6 +57,7 @@ import dev.mooner.lucent.ui.common.Format
 import dev.mooner.lucent.ui.common.Markdown
 import dev.mooner.lucent.ui.common.Haptics
 import dev.mooner.lucent.ui.common.Motion
+import dev.mooner.lucent.ui.common.SelectableText
 import dev.mooner.lucent.ui.common.Plain
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -75,14 +76,8 @@ interface ChatActions {
     fun onOpenFile(file: FileRef)
     fun onSaveFile(file: FileRef)
 
-    /** 말을 길게 눌렀다. [anchor] 곁에 그 말로 할 수 있는 일(복사, 글 고르기)을 보인다. */
-    fun onMessageMenu(anchor: View, item: StoredItem)
-
     /** 맨 끝 말 아래의 단추: 그 말을 통째로 복사한다. */
     fun onCopy(item: StoredItem)
-
-    /** 맨 끝 말 아래의 단추: 그 말을 시트에 펼쳐 일부만 고를 수 있게 한다. */
-    fun onSelect(item: StoredItem)
 
     /** 루시아의 얼굴을 눌렀다. 프로필 그림을 크게 보인다. */
     fun onFace()
@@ -295,7 +290,8 @@ class ChatAdapter(
             b.text.isVisible = item.body.isNotBlank()
             // 내 말은 마크다운 없이 글 그대로 보이되, 글 속의 `:name:`은 이모지로 그린다.
             b.text.text = emoji.plain(item.body, jumbo = true)
-            b.text.setOnLongClickListener { actions.onMessageMenu(b.text, item); true }
+            // 길게 누르면 그 자리에서 글을 고른다(고른 글은 글자로 복사된다. 이모지는 `:이름:`).
+            SelectableText.on(b.text)
             bindFiles(b.files, item.files)
 
             val failed = item.delivery == Delivery.FAILED
@@ -356,12 +352,8 @@ class ChatAdapter(
 
             val hasText = item.body.isNotBlank()
             bindSticker(b.sticker, b.stickerFallback, item.sticker, below = hasText || item.files.isNotEmpty())
-            // 표가 든 글은 글과 표로 갈려 그려진다. 글 안의 링크를 누를 수 있게 하면 글이 긴 누름을 가져가므로, 그 긴 누름에
-            // 할 일을 띄운다(누른 자리 곁에).
-            markdown.renderBody(b.text, b.blocks, item.body, jumbo = true) { pressed ->
-                actions.onMessageMenu(pressed, item)
-                true
-            }
+            // 표가 든 글은 글과 표로 갈려 그려진다. 글과 표의 칸은 길게 눌러 그 자리에서 고른다.
+            markdown.renderBody(b.text, b.blocks, item.body, jumbo = true, selectable = true)
             bindFiles(b.files, item.files)
             b.files.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 topMargin = if (hasText) b.root.resources.getDimensionPixelSize(R.dimen.space_m) else 0
@@ -379,7 +371,6 @@ class ChatAdapter(
                 Haptics.confirm(it)
                 actions.onCopy(item)
             }
-            b.select.setOnClickListener { actions.onSelect(item) }
         }
     }
 
