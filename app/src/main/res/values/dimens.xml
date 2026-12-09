@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  레이아웃에 숫자를 직접 적지 않는다(docs/design.md 3·4장). 간격은 4pt, 곡률은 네 단계다.
-  곡률: xs 4 말풍선 꼬리 / s 8 칩 / m 12 단추·입력 칸·띠·이미지 / l 16 말풍선·카드·입력창·대화상자·머리말
-  한 줄 말풍선(높이 42dp)이 알약이 되지 않는 값이다. 담긴 것의 곡률 = 담은 것의 곡률 − 안쪽 여백(입력창 16 − 4 = 단추 12).
+  레이아웃에 숫자를 직접 적지 않는다(docs/design.md 3·4장). 간격은 4의 배수다.
+  곡률: xs 8 글 속 코드·작은 표지 / s 12 아이콘 단추·칩·메뉴 줄 / m 16 묶음·파일 줄·그림·메모 / l 22 카드·옆 판 / xl 28 시트의 윗모서리
+  모서리는 높이의 40%쯤을 넘지 않는다(알약이 되지 않게). 얼굴 자리는 변의 30%다.
 -->
 <resources>
+    <dimen name="space_none">0dp</dimen>
     <dimen name="space_xs">4dp</dimen>
     <dimen name="space_s">8dp</dimen>
     <dimen name="space_m">12dp</dimen>
@@ -13,18 +14,32 @@
     <!-- 입력창 안쪽 여백: radius_l − radius_m. 안쪽 단추의 모서리가 바깥과 평행해진다. -->
     <dimen name="space_inset">4dp</dimen>
 
-    <dimen name="radius_xs">4dp</dimen>
-    <dimen name="radius_s">8dp</dimen>
-    <dimen name="radius_m">12dp</dimen>
-    <dimen name="radius_l">16dp</dimen>
+    <dimen name="radius_xs">8dp</dimen>
+    <dimen name="radius_s">12dp</dimen>
+    <dimen name="radius_m">16dp</dimen>
+    <dimen name="radius_l">22dp</dimen>
+    <dimen name="radius_xl">28dp</dimen>
+    <!-- 단추와 입력 칸(높이 44~52), 말풍선과 그 꼬리, 입력창, 아래에 뜬 바와 그 칸. -->
+    <dimen name="radius_button">14dp</dimen>
+    <dimen name="radius_bubble">18dp</dimen>
+    <dimen name="radius_bubble_tail">6dp</dimen>
+    <dimen name="radius_composer">20dp</dimen>
+    <dimen name="radius_bar">20dp</dimen>
+    <dimen name="radius_bar_item">16dp</dimen>
     <!-- 이미지(아바타, 썸네일, 첨부 사진, 미리보기)의 모서리는 모두 이 값 하나다. -->
     <dimen name="radius_image">@dimen/radius_m</dimen>
 
-    <dimen name="gutter">@dimen/space_l</dimen>
-    <!-- 말풍선 반대쪽에 비워 두는 폭 -->
-    <dimen name="bubble_gap">48dp</dimen>
+    <dimen name="gutter">20dp</dimen>
     <!-- 본문이 넓은 화면에서 퍼지지 않도록 묶는 폭 -->
     <dimen name="content_max_width">640dp</dimen>
+    <!--
+      틀의 모양을 가르는 폭(FrameShape). wide_min_width부터 바가 왼쪽의 세로 바가 된다. "지금" 판(side_pane_width)을 대화 옆에
+      펴 두는 것은 side_dock_min_width부터다: 세로 바(80) + 판과 틈(332)을 빼고도 대화에 휴대폰만큼(428)의 폭이 남는다.
+      그 사이(펼친 폴더블)에서는 같은 폭의 판이 옆에서 들어오는 시트로 잠깐 뜬다.
+    -->
+    <dimen name="side_pane_width">320dp</dimen>
+    <dimen name="wide_min_width">680dp</dimen>
+    <dimen name="side_dock_min_width">840dp</dimen>
     <dimen name="image_preview_max">240dp</dimen>
     <dimen name="image_preview_min_width">120dp</dimen>
     <dimen name="image_preview_min_height">80dp</dimen>
@@ -34,29 +49,83 @@
     <dimen name="chip_thumb">28dp</dimen>
 
     <!-- 코드 글자의 크기. 글자 스타일(Text.Code)과 대화의 마크다운이 같이 쓴다. 시스템 글자 크기를 따른다. -->
-    <dimen name="text_code">13sp</dimen>
+    <dimen name="text_code">13.5sp</dimen>
 
     <!-- 대화 줄의 아바타: 한 줄짜리 말풍선(42dp)보다 조금 낮다. -->
     <dimen name="avatar_list">40dp</dimen>
+    <!-- 루시아의 말 묶음 머리에 놓는 작은 얼굴. 12dp로 깎으면 원이 되므로 모서리는 radius_s다. -->
+    <dimen name="avatar_inline">28dp</dimen>
     <dimen name="avatar_hero">96dp</dimen>
     <!-- 머리말 아바타: 초상 44dp + 둘레 고리 자리 4dp씩. -->
-    <dimen name="presence_size">52dp</dimen>
+    <!-- 머리말의 얼굴(38) + 오른쪽 아래로 4만큼 나온 상태의 점(14, 바탕색 테 3). -->
+    <dimen name="presence_size">46dp</dimen>
     <dimen name="presence_inset">4dp</dimen>
-    <dimen name="presence_ring">2dp</dimen>
+    <dimen name="presence_dot">14dp</dimen>
+    <dimen name="presence_dot_ring">3dp</dimen>
 
+    <!-- 말 아래의 할 일 단추(복사, 글 고르기): 누르는 자리는 control(40), 그림은 안쪽 여백을 뺀 18dp. 그림의 왼쪽 끝이 글에 맞도록 그 여백만큼 당긴다. -->
+    <dimen name="action_pad">11dp</dimen>
+    <dimen name="action_pull">-11dp</dimen>
+    <!-- 머리말 단추에 얹는 작은 점(맡은 일이 돌거나 나를 기다린다). -->
+    <!-- 단추·바의 칸에 찍는 점(바탕색 테 2). -->
+    <dimen name="badge">10dp</dimen>
+    <dimen name="badge_ring">2dp</dimen>
     <dimen name="icon_s">16dp</dimen>
     <dimen name="icon_m">20dp</dimen>
     <dimen name="dot">8dp</dimen>
+    <!-- 머리말 상태 줄 앞의 표시 자리: 연결의 점(dot)은 제 크기로, 일하는 중의 꽃은 이 크기로. -->
+    <dimen name="status_glyph">12dp</dimen>
     <dimen name="button_height">44dp</dimen>
     <dimen name="button_min_width">72dp</dimen>
     <dimen name="chip_height">36dp</dimen>
     <dimen name="control">40dp</dimen>
     <dimen name="touch_target">48dp</dimen>
     <dimen name="row_min_height">56dp</dimen>
-    <dimen name="thumb">40dp</dimen>
+    <!-- 줄 끝에 놓는 "지금 값"의 가장 큰 폭. 이보다 길면 이름 아래 줄로 내린다(Rows). -->
+    <dimen name="row_value_max">168dp</dimen>
+    <!-- 묶음 안의 줄(item_setting_row): 양옆 여백, 글의 위아래 여백, 기능 아이콘, 줄 끝의 화살표. -->
+    <dimen name="row_pad">14dp</dimen>
+    <dimen name="row_pad_v">10dp</dimen>
+    <dimen name="row_icon">22dp</dimen>
+    <dimen name="row_chevron">18dp</dimen>
+    <!--
+      스위치: 알약이 아니라 둥근 네모다. 자리(switch_width × switch_height, 곡률 switch_radius) 안에서 손잡이(switch_thumb,
+      곡률 switch_thumb_radius)가 가장자리와 switch_gap만큼 떨어져 움직인다(높이 = 손잡이 + 사이 × 2).
+    -->
+    <dimen name="switch_width">46dp</dimen>
+    <dimen name="switch_height">28dp</dimen>
+    <dimen name="switch_radius">10dp</dimen>
+    <dimen name="switch_thumb">22dp</dimen>
+    <dimen name="switch_thumb_radius">7dp</dimen>
+    <dimen name="switch_gap">3dp</dimen>
     <dimen name="header_height">64dp</dimen>
+    <!-- 키보드가 올라와 이름 한 줄로 줄어든 대화 머리말, 뒤로 가기와 제목만 있는 화면의 머리말. -->
+    <dimen name="header_compact">52dp</dimen>
+    <dimen name="header_page">56dp</dimen>
     <dimen name="stroke">1dp</dimen>
     <dimen name="stroke_emphasis">2dp</dimen>
+    <!-- 길: 아래에 뜬 바(가로)와 넓은 화면의 세로 바, 그 칸, 바 위 자리의 갈래 바. -->
+    <dimen name="bar_height">56dp</dimen>
+    <dimen name="bar_item_height">48dp</dimen>
+    <dimen name="bar_item_min_width">56dp</dimen>
+    <dimen name="bar_icon">24dp</dimen>
+    <dimen name="bar_margin_bottom">8dp</dimen>
+    <dimen name="section_item_height">40dp</dimen>
+    <dimen name="section_item_min_width">46dp</dimen>
+    <dimen name="rail_item_width">60dp</dimen>
+    <dimen name="rail_item_height">58dp</dimen>
+    <dimen name="rail_label">11sp</dimen>
+    <!-- 자리의 큰 제목 위에 비워 두는 높이와, 그 곁에 옅게 놓는 꽃. -->
+    <dimen name="tab_head_space">44dp</dimen>
+    <dimen name="tab_blossom">104dp</dimen>
+    <dimen name="elevation_bar">6dp</dimen>
+    <dimen name="elevation_card">4dp</dimen>
+    <!-- 메모 한 장의 안쪽 여백과 색 고르기의 칸. -->
+    <dimen name="note_pad">14dp</dimen>
+    <dimen name="note_swatch">32dp</dimen>
+    <!-- 메모: 종이와 종이 사이(가로·세로 같다), 루시아가 붙인 메모에 놓는 작은 얼굴. -->
+    <dimen name="note_gap">10dp</dimen>
+    <dimen name="note_face">18dp</dimen>
     <dimen name="elevation_float">3dp</dimen>
 
     <!-- 바텀 시트: 손잡이, 타일, 고르는 그림의 칸. -->
@@ -67,6 +136,10 @@
     <dimen name="preview_wait_height">160dp</dimen>
     <!-- 파일 미리보기의 표: 한 칸이 이보다 넓어지면 그 안에서 줄을 꺾는다. -->
     <dimen name="table_cell_max_width">240dp</dimen>
+    <!-- 표의 줄: 머리 칸과 값 칸의 위아래 여백, 칸 사이의 틈. -->
+    <dimen name="table_head_pad">6dp</dimen>
+    <dimen name="table_cell_pad">9dp</dimen>
+    <dimen name="table_gap">16dp</dimen>
     <dimen name="emote_cell">52dp</dimen>
     <dimen name="emote_cell_image">36dp</dimen>
     <dimen name="sticker_cell">112dp</dimen>
@@ -79,19 +152,38 @@
     <!-- 이모지만 있는 말의 이모지(4.3: 40~48). -->
     <dimen name="emoji_jumbo">44dp</dimen>
 
-    <!-- 하늘 머리말의 달: 지름, 끝 가장자리에서 중심까지. 크게, 띠의 위와 끝으로 걸쳐 나간다(단추처럼 보이지 않게). -->
-    <dimen name="moon_size">96dp</dimen>
-    <dimen name="moon_center_from_end">44dp</dimen>
-    <!-- 머리말의 하늘빛이 그 아래 종이에 번지는 길이. -->
-    <dimen name="sky_glow_height">320dp</dimen>
-    <!-- "쓰는 중"의 별 세 개. -->
-    <dimen name="typing_width">64dp</dimen>
-    <dimen name="typing_height">20dp</dimen>
-    <dimen name="typing_star">18dp</dimen>
     <!-- 대화 목록의 위아래 끝에서 내용이 스러지는 길이(머리말 밑, 입력창 위). -->
     <dimen name="edge_fade">@dimen/space_xl</dimen>
     <!-- 새 말이 들어올 때 떠오르는 거리. -->
     <dimen name="arrive_rise">10dp</dimen>
     <!-- 코드 블록 앞의 세로줄. -->
     <dimen name="code_rule">2dp</dimen>
+
+    <!-- 대화의 줄 -->
+    <!-- 말 묶음과 묶음 사이(내 말풍선, 루시아의 머리 줄 위). 묶음 안에서는 space_xs(내 말) · space_s(루시아의 글)다. -->
+    <dimen name="chat_group_gap">20dp</dimen>
+    <!-- 내 말풍선의 안쪽 여백. -->
+    <dimen name="bubble_pad_h">14dp</dimen>
+    <dimen name="bubble_pad_v">10dp</dimen>
+    <!-- 입력창의 안쪽 여백: radius_composer(20) − 보내기 단추의 곡률(radius_button 14). 안쪽 단추의 모서리가 바깥과 나란해진다. -->
+    <dimen name="composer_pad">6dp</dimen>
+    <!-- control(40) 안에 아이콘을 제 크기로 놓는 안쪽 여백: 20dp 그림(icon_m)은 10, 22dp 그림(row_icon)은 9. -->
+    <dimen name="control_pad_icon_m">10dp</dimen>
+    <dimen name="control_pad_row_icon">9dp</dimen>
+    <!-- 한 일의 줄을 펼친 단계: 단계 앞의 점과, 줄 위에서 그 점까지의 거리(점이 첫 줄 글의 가운데에 온다). -->
+    <dimen name="step_dot">6dp</dimen>
+    <dimen name="step_dot_top">9dp</dimen>
+
+    <!-- 맡은 일의 줄(item_work_row): 줄 앞자리(얼굴이나 상태의 아이콘 자리). 나머지는 묶음 안의 줄(row_*)과 같다. -->
+    <dimen name="work_lead">38dp</dimen>
+
+    <!-- 화면의 틀과 시트 -->
+    <!-- 큰 단추(그 화면의 주 동작과 그 곁의 단추, 48)와 양옆 여백. 줄 안에 끼는 작은 단추와 글자 단추는 button_height(44)다. -->
+    <dimen name="button_height_large">48dp</dimen>
+    <dimen name="button_pad">20dp</dimen>
+    <!-- 아이콘 단추의 누르는 자리(그림은 가운데에 제 크기로). -->
+    <dimen name="icon_button">44dp</dimen>
+    <!-- 입력 칸: 높이, 칸 위의 이름과 칸 사이. 안쪽 여백은 줄과 같은 row_pad다. -->
+    <dimen name="field_height">52dp</dimen>
+    <dimen name="field_label_gap">6dp</dimen>
 </resources>

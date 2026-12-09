@@ -1,48 +1,109 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 설정 행: 묶음 면 안의 한 줄. 행 사이는 가는 선(SettingsActivity가 넣는다). -->
-<LinearLayout
+<!--
+  묶음 면 안의 줄 하나(docs/design.md 8장 "줄"). 한 가지 모양이다:
+  아이콘 · 이름 · 지금 값 · (화살표 | 스위치), 이름 아래에 안내 한 줄(있을 때만).
+  아이콘과 줄 끝의 것들은 줄의 가운데 높이에 놓인다. 지금 값은 줄 끝에 한 줄로 놓고, 길면 Rows가 이름 아래로 내린다.
+  줄 사이는 글이 시작하는 곳부터 긋는 가는 선(Sections.divider)이다. 스위치는 그림보다 누르는 자리가 크다(touch_target).
+-->
+<androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackground"
-    android:gravity="center_vertical"
     android:minHeight="@dimen/row_min_height"
-    android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/space_l"
-    android:paddingVertical="@dimen/space_s">
+    android:paddingHorizontal="@dimen/row_pad">
 
+    <ImageView
+        android:id="@+id/rowIcon"
+        android:layout_width="@dimen/row_icon"
+        android:layout_height="@dimen/row_icon"
+        android:importantForAccessibility="no"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/text_2"
+        tools:src="@drawable/ic_bell"
+        tools:visibility="visible"/>
+
+    <!-- 이름과 그 아래의 안내. 줄이 낮으면(한 줄) 가운데에 놓이고, 안내가 길면 줄이 그만큼 높아진다. -->
     <LinearLayout
+        android:id="@+id/rowText"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:layout_marginStart="@dimen/space_m"
+        android:layout_marginEnd="@dimen/space_m"
+        android:orientation="vertical"
+        android:paddingVertical="@dimen/row_pad_v"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/rowValue"
+        app:layout_constraintStart_toEndOf="@id/rowIcon"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_goneMarginEnd="@dimen/space_none"
+        app:layout_goneMarginStart="@dimen/space_none">
 
         <TextView
             android:id="@+id/rowTitle"
-            style="@style/RowTitle"
-            tools:text="알림에 글 앞부분 보이기"/>
+            style="@style/RowTitle.Plain"
+            android:layout_width="match_parent"
+            tools:text="알림 기록"/>
 
         <TextView
-            android:id="@+id/rowValue"
+            android:id="@+id/rowNote"
             style="@style/RowBody"
-            tools:text="꺼짐"/>
+            android:layout_width="match_parent"
+            android:visibility="gone"
+            tools:text="다른 앱의 알림을 이틀 동안 기록해요"
+            tools:visibility="visible"/>
     </LinearLayout>
 
-    <ImageView
-        android:id="@+id/rowChevron"
-        android:layout_width="@dimen/icon_m"
-        android:layout_height="@dimen/icon_m"
-        android:layout_marginStart="@dimen/space_s"
-        android:importantForAccessibility="no"
-        android:src="@drawable/ic_chevron"
-        app:tint="@color/ink_faint"/>
+    <TextView
+        android:id="@+id/rowValue"
+        style="@style/RowValue"
+        android:maxWidth="@dimen/row_value_max"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/rowEnd"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="허용됨"
+        tools:visibility="visible"/>
 
-    <com.google.android.material.materialswitch.MaterialSwitch
-        android:id="@+id/rowSwitch"
+    <!-- 줄 끝: 화살표나 스위치 가운데 하나(없으면 폭도 없다). 앞의 것과의 사이는 저마다 제 앞에 둔다. -->
+    <LinearLayout
+        android:id="@+id/rowEnd"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_s"
-        android:visibility="gone"/>
-</LinearLayout>
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <!-- 다른 화면·시트가 열리는 줄에만 보인다. -->
+        <ImageView
+            android:id="@+id/rowChevron"
+            android:layout_width="@dimen/row_chevron"
+            android:layout_height="@dimen/row_chevron"
+            android:layout_marginStart="@dimen/space_m"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_chevron"
+            android:visibility="gone"
+            app:tint="@color/text_3"
+            tools:visibility="visible"/>
+
+        <!--
+          켜짐·꺼짐은 그릴 때마다 설정에서 읽는다. 화면이 되살아날 때 뷰의 상태로 되돌리지 않는다(줄마다 id가 같아
+          한 스위치의 상태가 모든 스위치에 들어가고, 그 바뀜이 설정을 바꾼다).
+        -->
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/rowSwitch"
+            style="@style/Switch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_m"
+            android:saveEnabled="false"
+            android:visibility="gone"/>
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

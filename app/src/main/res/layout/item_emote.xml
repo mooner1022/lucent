@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 고르는 격자의 한 칸. 칸과 그림의 크기는 이모지냐 스티커냐에 따라 ExpressionPanel이 정한다. 그림이 아직 없으면 이름이 보인다. -->
+<!--
+  고르는 격자의 한 칸. 칸과 그림의 크기는 이모지냐 스티커냐에 따라 ExpressionPanel이 정한다. 그림이 아직 없으면 이름이 보인다.
+  누를 때만 둥근 네모 면이 보인다(bg_icon_button).
+-->
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="@dimen/emote_cell"
-    android:background="?attr/selectableItemBackgroundBorderless"
+    android:background="@drawable/bg_icon_button"
     android:clickable="true"
     android:focusable="true">
 

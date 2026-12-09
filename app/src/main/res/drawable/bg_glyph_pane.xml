@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 옆 판의 묶음(바탕색) 안에서 줄 앞의 아이콘 자리. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="@color/fill_1"/><corners android:radius="@dimen/radius_s"/></shape>

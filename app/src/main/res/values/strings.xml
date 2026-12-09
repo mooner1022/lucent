@@ -12,7 +12,6 @@
     <string name="cancel">취소</string>
     <string name="confirm">확인</string>
     <string name="copied">복사했어요</string>
-    <string name="not_set">설정 안 됨</string>
     <string name="unnamed">이름 없음</string>
 
     <!-- 길 -->
@@ -28,6 +27,7 @@
     <string name="status_blocked">인증이 필요해요</string>
     <!-- 머리말 상태 줄: 루시아가 지금 무엇을 하는지 -->
     <string name="status_typing">쓰는 중이에요</string>
+    <string name="status_tasks">맡은 일 %1$d건을 하는 중</string>
     <string name="status_pending">답을 기다리고 있어요 · %1$d건</string>
 
     <string name="banner_unauthorized">토큰이 틀렸거나 취소됐어요</string>
@@ -36,11 +36,6 @@
     <string name="banner_enter_token">다시 입력</string>
 
     <!-- 대화 -->
-    <!-- 조용하다 돌아왔을 때 머리말이 건네는 인사 -->
-    <string name="empty_morning">좋은 아침이에요</string>
-    <string name="empty_day">안녕하세요</string>
-    <string name="empty_evening">좋은 저녁이에요</string>
-    <string name="empty_night">늦은 시간이에요</string>
     <string name="empty_body">아직 나눈 이야기가 없어요.\n첫 인사를 건네 보세요.</string>
     <string name="empty_offline_title">연결을 기다리는 중이에요</string>
     <string name="empty_offline_body">연결되면 대화를 시작할 수 있어요.</string>
@@ -49,8 +44,14 @@
     <string name="message_copy">복사</string>
     <string name="message_select">글 고르기</string>
     <string name="chat_typing">%1$s, 쓰는 중이에요</string>
+    <string name="chat_working">%1$s, 일하는 중이에요</string>
+    <!-- 대화 끝의 "지금 하는 중" 줄: 지난 시간 · 하는 일 -->
+    <string name="working_writing">쓰는 중</string>
+    <string name="working_busy">일하는 중</string>
+    <string name="working_elapsed">%1$s · %2$s</string>
+    <!-- 루시아의 말 묶음 머리: 이름 · 출처 -->
+    <string name="byline_source">%1$s · %2$s</string>
     <string name="menu_more">더 보기</string>
-    <string name="menu_settings">설정</string>
     <string name="menu_handover">브라우저 화면 넘겨받기</string>
     <string name="retry">다시 시도</string>
     <string name="handover_title">브라우저 화면</string>
@@ -89,27 +90,6 @@
     <string name="slot_reconnecting">연결이 끊겼어요 · 다시 연결하는 중</string>
     <string name="slot_throttled_in">서버가 잠시 막았어요 · %1$d분 뒤 다시 시도</string>
     <string name="slot_retry_now">지금 시도</string>
-    <!-- 상황 자리: 한동안 조용했을 때 시간대에 맞춰 권하는 말. 누르면 입력창에 담긴다. -->
-    <string-array name="suggest_dawn">
-        <item>오늘 일정 알려 줘</item>
-        <item>밤사이 온 소식 정리해 줘</item>
-        <item>오늘 할 일 정리해 줘</item>
-    </string-array>
-    <string-array name="suggest_day">
-        <item>남은 일정 알려 줘</item>
-        <item>새로 온 메일 확인해 줘</item>
-        <item>이거 기억해 둬</item>
-    </string-array>
-    <string-array name="suggest_dusk">
-        <item>오늘 하루 정리해 줘</item>
-        <item>내일 일정 알려 줘</item>
-        <item>놓친 일 있는지 봐 줘</item>
-    </string-array>
-    <string-array name="suggest_night">
-        <item>내일 일정 알려 줘</item>
-        <item>내일 아침에 알려 줄 것 정리해 줘</item>
-        <item>오늘 있었던 일 기록해 둬</item>
-    </string-array>
     <!-- 접히는 줄 -->
     <string name="note_more">외 %1$d단계</string>
     <string name="card_expand">%1$s 펼치기</string>
@@ -220,6 +200,9 @@
     <string name="prompt_default_label">입력</string>
     <string name="prompt_too_short">%1$d자 이상 입력해 주세요</string>
     <string name="prompt_too_long">%1$d자까지 입력할 수 있어요</string>
+    <string name="field_show">넣은 글 보이기</string>
+    <string name="field_hide">넣은 글 가리기</string>
+    <string name="field_count">%1$d / %2$d</string>
 
     <!-- 알림 -->
     <string name="channel_messages">메시지</string>
@@ -231,19 +214,18 @@
     <string name="notify_new_card">확인할 카드가 있어요</string>
 
     <!-- 연결 설정 -->
-    <string name="setup_title">처음 설정</string>
     <string name="setup_title_edit">연결 설정</string>
     <string name="setup_hero">루시아가 있는 곳을\n알려 주세요</string>
-    <string name="setup_intro">루시아가 돌고 있는 서버의 주소와, 관리 페이지에서 발급한 토큰을 넣어 주세요. 관리 페이지의 연결 → 앱·기기 연결에서 발급해요. 푸시는 나중에 넣어도 돼요.</string>
-    <string name="setup_addresses">서버 주소</string>
-    <string name="setup_addresses_help">집 안(같은 Wi-Fi나 VPN)과 밖 주소를 둘 다 넣어 두면 닿는 쪽으로 붙어요. 하나만 넣어도 돼요. 집 밖 주소는 https만 쓸 수 있어요.</string>
-    <string name="setup_home_hint">집 안 주소 (예: 192.168.0.10:8790)</string>
-    <string name="setup_public_hint">밖 주소 (예: lucia.example.com)</string>
+    <string name="setup_lead">루시아의 주소와 이 기기의 토큰을 넣어 주세요.</string>
+    <string name="setup_addresses_help">하나만 넣어도 돼요. 밖 주소는 https만 써요.</string>
+    <string name="setup_home_label">집 안 주소</string>
+    <string name="setup_home_hint">192.168.0.10:8790</string>
+    <string name="setup_public_label">밖 주소</string>
+    <string name="setup_public_hint">lucia.example.com</string>
     <string name="setup_token">토큰</string>
-    <string name="setup_token_help">토큰은 이 기기의 보안 저장소에만 저장해요. 로그나 백업에는 남기지 않아요.</string>
-    <string name="setup_token_help_edit">토큰은 비워 두면 지금 쓰는 토큰을 그대로 써요. 바꾸려면 새 토큰을 넣어 주세요.</string>
+    <string name="setup_token_help">관리 페이지의 연결 → 앱·기기 연결에서 발급해요. 이 기기의 보안 저장소에만 둬요.</string>
     <string name="setup_token_hint">lucia_로 시작하는 토큰</string>
-    <string name="setup_token_keep_hint">비워 두면 지금 토큰을 계속 써요</string>
+    <string name="setup_token_keep_hint">비워 두면 지금 토큰 그대로</string>
     <string name="setup_paste">붙여넣기</string>
     <string name="setup_clipboard_empty">클립보드가 비어 있어요</string>
     <string name="setup_check">연결 확인</string>
@@ -259,13 +241,16 @@
     <string name="setup_unreachable_message">지금은 어느 주소에도 연결할 수 없어요. 집 안 주소는 집 밖에서 닿지 않는 게 정상이에요. 이대로 저장하고, 닿을 때 연결할까요?</string>
     <string name="setup_save_anyway">그대로 저장</string>
     <string name="setup_push">푸시 알림</string>
-    <string name="setup_push_help">앱이 꺼져 있어도 루시아가 깨워 알릴 수 있게 해요. 서버에 넣은 서비스 계정과 같은 Firebase 프로젝트의 값이 필요해요. 비워 두면 푸시 없이 쓰고, 앱이 켜져 있는 동안에만 알려요.</string>
-    <string name="setup_push_help_build">이 빌드에는 Firebase 설정이 들어 있어요(프로젝트 %1$s). 여기서 넣을 것은 없어요.</string>
+    <string name="setup_push_optional">푸시 알림 (선택)</string>
+    <string name="setup_push_help">서버와 같은 Firebase 프로젝트의 값을 넣어요. 비워 두면 앱이 켜져 있는 동안에만 알려요.</string>
+    <string name="setup_push_help_build">이 빌드에 들어 있어요(프로젝트 %1$s).</string>
     <string name="setup_push_import">google-services.json 불러오기</string>
     <string name="setup_push_manual">직접 넣기</string>
-    <string name="setup_push_project_hint">프로젝트 ID (예: my-lucia-1a2b3)</string>
-    <string name="setup_push_app_hint">앱 ID (1:숫자:android:…)</string>
-    <string name="setup_push_key_hint">API 키</string>
+    <string name="setup_push_project_label">프로젝트 ID</string>
+    <string name="setup_push_project_hint">my-lucia-1a2b3</string>
+    <string name="setup_push_app_label">앱 ID</string>
+    <string name="setup_push_app_hint">1:숫자:android:…</string>
+    <string name="setup_push_key_label">API 키</string>
     <string name="setup_push_imported">불러왔어요. 프로젝트 %1$s</string>
     <string name="setup_push_no_client">이 파일에는 이 앱(%1$s)의 설정이 없어요. Firebase 콘솔에서 그 패키지 이름으로 안드로이드 앱을 등록한 뒤 다시 받아 주세요.</string>
     <string name="setup_push_no_client_has">이 파일에는 이 앱(%1$s)의 설정이 없어요. 들어 있는 앱: %2$s. Firebase 콘솔에서 그 패키지 이름으로 안드로이드 앱을 등록한 뒤 다시 받아 주세요.</string>
@@ -279,48 +264,43 @@
     <string name="settings_title">설정</string>
     <string name="settings_connection">연결</string>
     <string name="settings_status">상태</string>
-    <string name="settings_status_waiting">연결이 끊겼어요 · %1$s</string>
-    <string name="settings_home_address">집 안 주소</string>
-    <string name="settings_public_address">밖 주소</string>
+    <string name="settings_status_waiting">끊김 · %1$s</string>
+    <string name="settings_addresses">주소와 토큰</string>
+    <string name="settings_address_home">집 안 %1$s</string>
+    <string name="settings_address_public">밖 %1$s</string>
     <string name="settings_device_name">이 기기</string>
-    <string name="settings_edit_connection">주소·토큰 바꾸기</string>
-    <string name="settings_edit_connection_value">관리 페이지에서 새로 발급했다면 여기서 바꿔요</string>
 
-    <string name="settings_server">서버</string>
-    <string name="settings_server_unknown">서버 정보</string>
-    <string name="settings_server_unknown_value">연결되면 보여요</string>
     <string name="settings_protocol">프로토콜</string>
-    <string name="settings_protocol_value">서버 판 %1$d · 앱 판 %2$d</string>
-    <string name="settings_protocol_short">프로토콜 판 %1$d</string>
+    <string name="settings_protocol_value">서버 %1$d · 앱 %2$d</string>
+    <string name="settings_protocol_short">앱 %1$d</string>
     <string name="settings_notify_target">알림 받을 곳</string>
-    <string name="notify_target_app">이 앱 (브리핑·알림·승인 카드)</string>
-    <string name="notify_target_discord">이 앱이 아니에요. 승인 카드는 Discord DM으로 가요</string>
+    <!-- 알림 받을 곳은 "앱 모두"와 Discord DM 둘이다(결정 0067, 사양 11장). 한 대화 이전의 데몬은 앱 하나를 고른다. -->
+    <string name="notify_target_apps">앱 모두</string>
+    <string name="notify_target_app">이 앱</string>
+    <string name="notify_target_discord">Discord DM</string>
     <string name="settings_scopes">토큰 범위</string>
-    <string name="settings_box">보낸 프레임 상자</string>
-    <string name="settings_box_value">마지막 번호 %1$d · 받았다고 알린 번호 %2$d</string>
+    <string name="settings_box">서버가 보낸 번호</string>
+    <string name="settings_box_value">마지막 %1$d · 받음 %2$d</string>
 
     <string name="settings_notifications">알림</string>
-    <string name="settings_notifications_hint">앱이 닫혀 있어도 새 메시지와 확인 카드를 알려 줘요.</string>
     <string name="settings_permission">알림 권한</string>
     <string name="permission_granted">허용됨</string>
-    <string name="permission_off">꺼져 있어요. 눌러서 켜요</string>
+    <string name="permission_off">꺼짐</string>
     <string name="settings_push">푸시</string>
-    <string name="push_unsupported_build">Firebase 값이 없어요. 눌러서 넣어요</string>
-    <string name="push_server_unavailable">서버에 푸시 자격 증명이 없어요</string>
+    <string name="push_unsupported_build">Firebase 값 없음</string>
+    <string name="push_server_unavailable">서버가 푸시를 쓰지 않아요</string>
     <string name="push_registering">등록하는 중…</string>
-    <string name="push_registered">등록됨. 눌러서 다시 등록해요</string>
-    <string name="push_not_registered">아직 등록되지 않았어요. 눌러서 등록해요</string>
+    <string name="push_registered">등록됨</string>
+    <string name="push_not_registered">등록 안 됨</string>
     <string name="push_register_done">푸시를 등록했어요</string>
     <string name="push_register_failed">푸시를 등록하지 못했어요</string>
     <string name="settings_preview">알림에 글 앞부분 보이기</string>
-    <string name="settings_preview_hint">끄면 \'새 메시지가 있어요\'처럼 고정 문구만 보여요</string>
 
     <string name="settings_mode">권한 모드</string>
     <string name="mode_loading">불러오는 중…</string>
     <string name="mode_locked_value">이 토큰에는 권한이 없어요. 관리 페이지에서 \'security_mode\' 범위를 켜면 바꿀 수 있어요</string>
     <string name="mode_confirm_message">바꾸면 Discord DM에도 기록이 남아요.</string>
     <string name="settings_work">일하는 방식</string>
-    <string name="settings_work_hint">루시아가 도구를 얼마나 엄격하게 확인할지, 어떤 모델로 일할지 정해요.</string>
     <string name="settings_model">주 모델</string>
     <string name="command_load_failed">지금 값을 읽지 못했어요</string>
     <string name="command_change_failed">바꾸지 못했어요</string>
@@ -347,39 +327,34 @@
     <string name="model_give_up">그만두기</string>
 
     <string name="settings_history">기록</string>
+    <string name="settings_info">정보</string>
     <string name="settings_owner_history">Discord 대화도 불러오기</string>
-    <string name="settings_owner_history_hint">끄면 이 앱에서 나눈 대화만 불러와요</string>
 
-    <string name="settings_about">앱 정보</string>
-    <string name="settings_disconnect_title">연결 해제</string>
-    <string name="settings_disconnect_hint">서버의 푸시 토큰과 이 기기의 주소·토큰·Firebase 값·대화 기록을 지워요. 토큰 자체를 취소하려면 관리 페이지에서 해야 해요.</string>
     <string name="settings_disconnect">연결 해제</string>
     <string name="settings_disconnect_confirm_title">연결을 해제할까요?</string>
-    <string name="settings_disconnect_confirm_message">이 기기의 주소, 토큰, 대화 기록이 모두 지워져요. 서버의 기억은 그대로예요.</string>
+    <string name="settings_disconnect_confirm_message">서버의 푸시 토큰과 이 기기의 주소·토큰·Firebase 값·대화 기록을 지워요. 서버의 기억은 그대로예요. 토큰 자체를 취소하려면 관리 페이지에서 해요.</string>
 
     <!-- 휴대폰 기능(루시아에게 내주는 기능, 사양 7.2) -->
     <string name="settings_tools">휴대폰 기능</string>
-    <string name="settings_tools_hint">켠 기능만 루시아가 볼 수 있어요. Lucent가 열려 있을 때만 불러요.</string>
+    <string name="settings_tools_hint">켠 것만, 앱이 열려 있는 동안에만 루시아가 써요.</string>
     <string name="tools_scope_missing">관리 페이지에서 허용이 필요해요</string>
-    <string name="tools_scope_missing_value">Lucia 관리 페이지의 \'연결\'에서 이 앱에 \'Lucia가 앱 기능 부르기\'를 켜야 루시아가 쓸 수 있어요</string>
+    <string name="tools_scope_missing_value">관리 페이지의 연결에서 이 앱에 \'Lucia가 앱 기능 부르기\'를 켜 주세요</string>
     <string name="tools_unsupported">서버가 받지 않았어요</string>
-    <string name="tools_unsupported_value">이 서버는 아직 휴대폰 기능을 받지 않아요. 데몬을 새 판으로 올려야 해요</string>
+    <string name="tools_unsupported_value">데몬을 새 판으로 올려야 해요</string>
     <string name="tool_location">위치</string>
-    <string name="tool_location_hint">지금 있는 곳을 알려 줘요</string>
-    <string name="tool_location_need">위치 권한이 필요해요. 눌러서 허용해요</string>
+    <string name="tool_location_need">위치 권한이 필요해요</string>
     <string name="tool_location_coarse">대략적인 위치만 허용돼 있어요</string>
     <string name="tool_notifications">알림 기록</string>
-    <string name="tool_notifications_hint">휴대폰에 온 알림을 이틀 동안 기록하고 읽어요</string>
-    <string name="tool_notifications_need">알림 접근 허용이 필요해요. 눌러서 열어요</string>
+    <string name="tool_notifications_hint">다른 앱의 알림을 이틀 동안 기록해요</string>
+    <string name="tool_notifications_need">알림 접근 허용이 필요해요</string>
     <string name="tool_notifications_need_restricted">알림 접근 허용이 필요해요. 막혀 있으면 앱 정보의 메뉴에서 \'제한된 설정 허용\'을 먼저 눌러요</string>
     <string name="tool_reply">알림에 답장</string>
-    <string name="tool_reply_hint">답장 단추가 있는 메신저 알림에 루시아가 대신 답해요</string>
-    <string name="tool_reply_needs_log">알림 기록을 켜야 쓸 수 있어요</string>
+    <string name="tool_reply_hint">메신저 알림에 루시아가 대신 답해요</string>
+    <string name="tool_reply_needs_log">알림 기록을 켜야 해요</string>
     <string name="tool_reply_confirm">답장 전에 묻기</string>
-    <string name="tool_reply_confirm_hint">보내기 전에 이 휴대폰에서 글을 보여 주고 확인받아요</string>
-    <string name="tool_used">%1$s\n마지막 사용: %2$s</string>
+    <string name="tool_used">마지막 사용 %1$s</string>
     <string name="tool_log_clear">알림 기록 지우기</string>
-    <string name="tool_log_count">%1$d개 기록돼 있어요</string>
+    <string name="tool_log_count">%1$d개</string>
     <string name="tool_log_cleared">알림 기록을 지웠어요</string>
     <string name="tool_location_denied">위치 권한을 허용하지 않았어요</string>
     <string name="notification_watcher_label">루시아에게 알림 보여 주기</string>
@@ -391,4 +366,77 @@
     <string name="reply_ask_send">보내기</string>
     <string name="reply_ask_skip">보내지 않기</string>
     <string name="reply_ask_note">확인하지 않으면 보내지 않아요.</string>
+
+    <!-- 맡은 일과 에이전트, 대화방 보기(사양 6.9~6.11, 12.9) -->
+    <string name="work_tasks">맡은 일</string>
+    <string name="work_agents">에이전트</string>
+    <string name="work_rooms">대화방</string>
+    <string name="work_loading">불러오는 중…</string>
+    <string name="work_more_loading">더 불러오는 중…</string>
+    <string name="work_offline">연결되면 보여 드려요</string>
+    <string name="work_load_failed">읽지 못했어요</string>
+    <string name="work_retry">눌러서 다시 불러와요</string>
+    <string name="work_unsupported">이 서버는 에이전트를 다루지 않아요</string>
+    <string name="work_tasks_empty">지금 맡은 일이 없어요</string>
+    <string name="work_agents_empty">아직 에이전트 목록을 받지 못했어요</string>
+    <string name="work_rooms_empty">아직 대화방이 없어요</string>
+    <string name="work_tasks_unsupported">이 서버는 맡은 일을 알려 주지 않아요</string>
+    <!-- 맡은 일의 갈래 바(맡은 일 · 에이전트 · 대화방)와 상태별 묶음 이름, "지금"의 한 줄 요약(수는 "한 가지"처럼 풀어 넣는다) -->
+    <string name="work_sections">맡은 일의 갈래</string>
+    <string name="work_group_waiting">기다리는 중</string>
+    <string name="work_group_running">하는 중</string>
+    <string name="work_group_scheduled">예정</string>
+    <string name="work_group_finished">끝남</string>
+    <string name="work_group_count">%1$s, %2$d건</string>
+    <string name="now_summary_both">%1$s를 하고 있고, %2$s는 답을 기다려요.</string>
+    <string name="now_summary_running">%1$s를 하고 있어요.</string>
+    <string name="now_summary_waiting">%1$s가 답을 기다려요.</string>
+    <string name="now_summary_scheduled">예정된 일이 %1$s 있어요.</string>
+    <string name="now_all">맡은 일에서 모두 보기</string>
+    <string name="task_kind_goal">목표</string>
+    <string name="task_kind_task">작업</string>
+    <string name="task_kind_quiet">스스로 시작한 작업</string>
+    <string name="task_kind_followup">후속 조치</string>
+    <string name="task_state_running">하는 중</string>
+    <string name="task_state_waiting">확인을 기다려요</string>
+    <string name="task_state_scheduled">때를 기다리는 중</string>
+    <string name="task_state_done">끝남</string>
+    <string name="task_state_failed">실패</string>
+    <string name="task_state_cancelled">그만둠</string>
+    <string name="room_title">%1$s ↔ %2$s</string>
+    <string name="room_title_loading">대화방</string>
+    <string name="room_turns">%1$d/%2$d차례</string>
+    <string name="room_earlier">앞의 말 더 보기</string>
+    <string name="room_empty">아직 오간 말이 없어요</string>
+    <string name="room_not_found">없는 대화방이에요</string>
+    <string name="room_read_only">읽기 전용 · 멈추기와 끼어들기는 관리 화면에서</string>
+    <!-- 메모 -->
+    <string name="notes_title">메모</string>
+    <string name="notes_empty">붙여 둔 메모가 없어요</string>
+    <string name="notes_add">새 메모</string>
+    <string name="notes_full">메모는 %1$d장까지 붙일 수 있어요</string>
+    <!-- 루시아가 붙인 메모의 꼬리. %1$s는 보이는 이름이다. 이름이 받침으로 끝나면 "_final" 쪽을 쓴다(NoteLook.by). -->
+    <string name="notes_by">%1$s가 붙임</string>
+    <string name="notes_by_final">%1$s이 붙임</string>
+    <string name="notes_sheet_by">%1$s가 붙인 메모</string>
+    <string name="notes_sheet_by_final">%1$s이 붙인 메모</string>
+    <string name="notes_hint">메모 쓰기</string>
+    <string name="notes_count">%1$d / %2$d</string>
+    <string name="notes_color_yellow">노랑</string>
+    <string name="notes_color_pink">분홍</string>
+    <string name="notes_color_blue">파랑</string>
+    <string name="notes_color_green">초록</string>
+    <string name="notes_color_white">하양</string>
+    <string name="notes_remove">떼기</string>
+    <string name="notes_done">다 됐어요</string>
+    <!-- 길: 자리와 "지금" -->
+    <string name="nav_places">자리</string>
+    <string name="tab_chat">대화</string>
+    <string name="tab_work">맡은 일</string>
+    <string name="tab_notes">메모</string>
+    <string name="tab_settings">설정</string>
+    <string name="now_title">지금</string>
+    <string name="now_button">지금 하는 일</string>
+    <string name="now_button_running">지금 하는 일, %1$d건 하는 중</string>
+    <string name="now_button_waiting">지금 하는 일, %1$d건이 기다리는 중</string>
 </resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  꽃잎 한 장(문양). 디자인 언어 "맑음"의 꽃(ic_blossom)을 이루는 잎 한 장이고 채운 모양이다. 피어나는 꽃(BlossomView)이
+  이 그림을 다섯 번 돌려 칠해 쓴다. 뷰포트는 그림 크기(12×14dp)와 같은 비율이고 잎을 그 가운데로 옮겨 놓았다.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="12dp"
+    android:height="14dp"
+    android:viewportWidth="7.5"
+    android:viewportHeight="8.75">
+    <group android:translateX="-8.25" android:translateY="-2.625">
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M12 11c-2.3-2.3-2.3-5.6 0-8 2.3 2.4 2.3 5.7 0 8z"/>
+    </group>
+</vector>

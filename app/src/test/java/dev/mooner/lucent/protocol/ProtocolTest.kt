@@ -346,9 +346,16 @@ class ProtocolTest {
         unknown as ServerFrame.UnknownNumbered
         assertEquals(70L, unknown.seq)
         assertTrue(unknown.replay)
-        // 번호가 없으면 버리는 프레임이다(notes, tasks 등).
-        assertTrue(parseServerFrame("""{"type":"notes","rev":45}""") is ServerFrame.Unknown)
-        assertTrue(parseServerFrame("""{"type":"tasks"}""") is ServerFrame.Unknown)
+        // 번호가 없으면 버리는 프레임이다. tasks는 맡은 일 화면이 다시 읽는 신호로 쓴다(AgentsTest).
+        assertTrue(parseServerFrame("""{"type":"later_thing","rev":45}""") is ServerFrame.Unknown)
+        assertTrue(parseServerFrame("""{"type":"later_thing"}""") is ServerFrame.Unknown)
+    }
+
+    @Test fun `notes 프레임은 번호 없이 메모의 판만 알린다(6_8, 12_7)`() {
+        assertEquals(ServerFrame.NotesChanged(45L), parseServerFrame("""{"type":"notes","rev":45}"""))
+        // 판이 없거나 읽을 수 없으면 0이다: 메모 저장소가 목록을 다시 읽는 신호로만 쓴다.
+        assertEquals(ServerFrame.NotesChanged(0L), parseServerFrame("""{"type":"notes"}"""))
+        assertEquals(ServerFrame.NotesChanged(7L), parseServerFrame("""{"type":"notes","rev":7,"later":true}"""))
     }
 
     @Test fun `기록의 새 모양 - 조각과 파일(사양 6_2의 예시)`() {

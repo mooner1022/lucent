@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 화면이 닫힐 때 돌아오는 쪽. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:shareInterpolator="false">
+    <translate android:duration="@integer/motion_base" android:fromXDelta="-6%p" android:interpolator="@android:interpolator/linear_out_slow_in" android:toXDelta="0"/>
+    <alpha android:duration="180" android:fromAlpha="0" android:interpolator="@android:interpolator/linear" android:startOffset="40" android:toAlpha="1"/>
+</set>

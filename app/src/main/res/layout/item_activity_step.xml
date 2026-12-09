@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  펼친 한 일의 단계 하나: 점 · 글. 점은 위 줄의 확인 표시와 같은 세로줄에 놓이고(자리의 폭이 icon_s), 점과 점은 가는 세로줄로
+  이어진다. 첫 단계의 위 선과 마지막 단계의 아래 선은 목록이 감춘다.
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:layout_width="@dimen/icon_s"
+        android:layout_height="match_parent"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="vertical">
+
+        <View
+            android:id="@+id/ruleAbove"
+            android:layout_width="@dimen/stroke"
+            android:layout_height="@dimen/step_dot_top"
+            android:background="@color/line"/>
+
+        <View
+            android:layout_width="@dimen/step_dot"
+            android:layout_height="@dimen/step_dot"
+            android:background="@drawable/bg_step_dot"/>
+
+        <View
+            android:id="@+id/ruleBelow"
+            android:layout_width="@dimen/stroke"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@color/line"/>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/step"
+        style="@style/Text.Label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_s"
+        android:layout_weight="1"
+        android:fontFamily="@font/wantedsans_regular"
+        android:paddingVertical="@dimen/space_xs"
+        tools:text="11월 카드 내역 38건을 읽었어요"/>
+</LinearLayout>

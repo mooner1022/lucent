@@ -8,4 +8,4 @@
     android:drawablePadding="@dimen/space_s"
     android:gravity="center_vertical"
     android:paddingVertical="@dimen/space_xs"
-    android:textColor="@color/ink"/>
+    android:textColor="@color/text_1"/>

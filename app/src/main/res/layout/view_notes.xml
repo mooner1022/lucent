@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  메모 자리의 내용(TabPage의 body에 넣는다, NotesPane). 종이를 두 줄(넓은 화면에서는 세 줄)로 쌓는 자리(lanes)와, 붙여 둔
+  메모가 없을 때의 조용한 한 줄(empty: 꽃 · 글. 빈 화면의 맺음이라 꽃을 둔다, design.md 11장).
+-->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/gutter">
+
+    <!-- 세로 줄들은 NotesPane이 만든다. 다음 종이는 가장 짧은 줄에 놓인다. -->
+    <LinearLayout
+        android:id="@+id/lanes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal"/>
+
+    <LinearLayout
+        android:id="@+id/empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingVertical="@dimen/space_xl"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="@dimen/icon_m"
+            android:layout_height="@dimen/icon_m"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_blossom"
+            app:tint="@color/accent"/>
+
+        <TextView
+            style="@style/Text.BodyS"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:text="@string/notes_empty"
+            android:textColor="@color/text_2"/>
+    </LinearLayout>
+</FrameLayout>

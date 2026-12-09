@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 묶음: 줄을 담는 채운 면. 줄 사이에만 가는 선이 있다. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="@color/fill_1"/><corners android:radius="@dimen/radius_m"/></shape>

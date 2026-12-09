@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  대화방 보기(사양 6.11, 12.9): 루시아와 다른 에이전트가 일 하나를 두고 나눈 말을 읽기만 한다. 입력창이 없다.
+  바탕 위에 머리말 줄, 그 아래에서 구르는 본문(방의 머리 → 앞의 말 더 보기 → 말들), 맨 아래에 읽기만 한다는 안내 바.
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/pageHeader"
+        layout="@layout/view_page_header"/>
+
+    <!-- 본문이 머리말 밑으로 지나가는 동안에만 보인다. -->
+    <View
+        android:id="@+id/pageHeaderLine"
+        style="@style/Hairline"/>
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/space_xl">
+
+            <LinearLayout
+                android:id="@+id/summary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/gutter"
+                android:paddingTop="@dimen/space_s"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/roomTitle"
+                    style="@style/Text.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    tools:text="노트북 세 모델 가격 비교"/>
+
+                <TextView
+                    android:id="@+id/roomMeta"
+                    style="@style/Text.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:drawablePadding="@dimen/space_xs"
+                    tools:text="맡긴 일 · 도는 중 · 사람이 대화 중"/>
+
+                <TextView
+                    android:id="@+id/roomNumbers"
+                    style="@style/Text.Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    tools:text="차례 2/12 · $0.42 / $3.00"/>
+
+                <TextView
+                    android:id="@+id/roomNote"
+                    style="@style/Text.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:visibility="gone"
+                    tools:text="예산 3달러를 다 써서 멈췄습니다"/>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/earlier"
+                style="@style/Btn.Text"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/space_s"
+                android:text="@string/room_earlier"
+                android:visibility="gone"/>
+
+            <LinearLayout
+                android:id="@+id/messages"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"/>
+
+            <!-- 불러오는 중, 읽지 못함, 말이 없음. -->
+            <TextView
+                android:id="@+id/status"
+                style="@style/Text.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:gravity="center_horizontal"
+                android:paddingHorizontal="@dimen/gutter"
+                android:visibility="gone"
+                tools:text="불러오는 중…"/>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- 읽기만 한다는 안내: 맨 아래의 조용한 채운 바. 넓은 화면의 좌우는 applyPageInsets가 이 틀에 준다. -->
+    <FrameLayout
+        android:id="@+id/readOnlyBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/readOnly"
+            style="@style/Text.Caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/gutter"
+            android:layout_marginVertical="@dimen/space_s"
+            android:background="@drawable/bg_fill"
+            android:gravity="center"
+            android:padding="@dimen/space_m"
+            android:text="@string/room_read_only"/>
+    </FrameLayout>
+</LinearLayout>

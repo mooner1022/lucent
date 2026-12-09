@@ -10,8 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
-import android.widget.TableLayout
-import android.widget.TableRow
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -254,10 +252,10 @@ object FilePreview {
         /** 풀어 둔 마크다운의 한 덩이: 글이거나 표다. */
         private sealed interface Prepared {
             class Text(val text: Spanned) : Prepared
-            class Table(val aligns: List<MarkdownBlocks.Align>, val header: List<Spanned>, val rows: List<List<Spanned>>) : Prepared
+            class Table(val table: MarkdownTable.Prepared) : Prepared
         }
 
-        /** 마크다운은 대화의 글과 같은 규칙으로 푼다. 표는 따로 떼어 가로로 구르는 표로 그린다. */
+        /** 마크다운은 대화의 글과 같은 규칙으로 푼다. 표는 따로 떼어 대화와 같은 표로 그린다([MarkdownTable]). */
         private suspend fun showMarkdown(file: File) {
             val markdown = Markdown(activity)
             val head = read(file) ?: return unreadable()
@@ -267,11 +265,7 @@ object FilePreview {
                 MarkdownBlocks.split(head.text).map { block ->
                     when (block) {
                         is MarkdownBlocks.Block.Text -> Prepared.Text(markdown.prepare(block.markdown))
-                        is MarkdownBlocks.Block.Table -> Prepared.Table(
-                            block.aligns,
-                            block.header.map(markdown::prepare),
-                            block.rows.map { row -> row.map(markdown::prepare) },
-                        )
+                        is MarkdownBlocks.Block.Table -> Prepared.Table(MarkdownTable.prepare(markdown, block))
                     }
                 }
             }
@@ -281,7 +275,11 @@ object FilePreview {
             for (block in prepared) {
                 val view = when (block) {
                     is Prepared.Text -> textView(markdown, block.text)
-                    is Prepared.Table -> tableView(markdown, block)
+                    // 표의 양 끝을 글의 여백에 맞춘다.
+                    is Prepared.Table -> MarkdownTable.view(activity, markdown, block.table).apply {
+                        val side = resources.getDimensionPixelSize(R.dimen.space_s)
+                        setPadding(side, 0, side, 0)
+                    }
                 }
                 val first = binding.blocks.isEmpty()
                 binding.blocks.addView(
@@ -300,51 +298,6 @@ object FilePreview {
             setTextIsSelectable(true)
             // 고를 수 있는 글은 링크를 누르지 못하게 되므로 다시 누를 수 있게 한다(고르기는 길게 눌러서 한다).
             movementMethod = LinkMovementMethod.getInstance()
-        }
-
-        /**
-         * 표: 면도 테두리도 없이, 줄 사이의 가는 선과 굵은 머리 줄로만 짠다(시트 → 내용, 한 겹). 좁은 표는 시트 폭을 채우고
-         * 넓은 표는 제 폭대로 가로로 구른다.
-         */
-        private fun tableView(markdown: Markdown, table: Prepared.Table): View {
-            val r = activity.resources
-            val side = r.getDimensionPixelSize(R.dimen.space_s)
-            val between = r.getDimensionPixelSize(R.dimen.space_m)
-            val vertical = r.getDimensionPixelSize(R.dimen.space_s)
-            val cellMax = r.getDimensionPixelSize(R.dimen.table_cell_max_width)
-            val bold = ResourcesCompat.getFont(activity, R.font.wantedsans_bold)
-            val layout = TableLayout(activity).apply {
-                isStretchAllColumns = true
-                showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
-                dividerDrawable = ContextCompat.getDrawable(activity, R.drawable.divider_line)
-            }
-
-            fun row(cells: List<Spanned>, header: Boolean) = TableRow(activity).apply {
-                cells.forEachIndexed { column, cell ->
-                    addView(
-                        TextView(activity, null, 0, R.style.Text_BodyS).apply {
-                            if (header) typeface = bold
-                            maxWidth = cellMax
-                            gravity = when (table.aligns.getOrNull(column)) {
-                                MarkdownBlocks.Align.CENTER -> Gravity.CENTER_HORIZONTAL
-                                MarkdownBlocks.Align.END -> Gravity.END
-                                else -> Gravity.START
-                            }
-                            // 칸 사이는 간격으로만 나눈다. 표의 양 끝은 글의 여백에 맞춘다.
-                            setPadding(if (column == 0) side else between / 2, vertical, if (column == cells.lastIndex) side else between / 2, vertical)
-                            markdown.show(this, cell)
-                        },
-                    )
-                }
-            }
-            layout.addView(row(table.header, header = true))
-            for (cells in table.rows) layout.addView(row(cells, header = false))
-            return HorizontalScrollView(activity).apply {
-                isFillViewport = true
-                isHorizontalScrollBarEnabled = false
-                overScrollMode = View.OVER_SCROLL_NEVER
-                addView(layout)
-            }
         }
 
         // -------------------------------------------------------------- PDF

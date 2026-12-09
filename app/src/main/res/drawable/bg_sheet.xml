@@ -1,6 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 바텀 시트의 면: 위 두 모서리만 radius_l. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/surface"/>
-    <corners android:topLeftRadius="@dimen/radius_l" android:topRightRadius="@dimen/radius_l"/>
-</shape>
+<!-- 시트: 뜬 면. 윗모서리만 크게 깎는다. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="@color/raised"/><corners android:topLeftRadius="@dimen/radius_xl" android:topRightRadius="@dimen/radius_xl"/></shape>

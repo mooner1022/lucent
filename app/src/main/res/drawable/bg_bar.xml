@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 아래에 뜬 바(넓은 화면에서는 왼쪽의 세로 바). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="@color/raised"/><corners android:radius="@dimen/radius_bar"/><stroke android:width="@dimen/stroke" android:color="@color/ring"/></shape>

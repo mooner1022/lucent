@@ -17,4 +17,13 @@ class FormatTest {
         val old = Format.ago(now - 3 * 86_400_000L, now)
         assertTrue(old, old.matches(Regex("\\d{1,2}월 \\d{1,2}일 .+")))
     }
+
+    @Test fun `걸린 시간은 큰 단위 둘까지만 적는다`() {
+        assertEquals("0초", Format.elapsed(0))
+        assertEquals("12초", Format.elapsed(12))
+        assertEquals("1분 13초", Format.elapsed(73))
+        assertEquals("2분 0초", Format.elapsed(120))
+        assertEquals("1시간 2분", Format.elapsed(3_725))
+        assertEquals("0초", Format.elapsed(-5)) // 시계가 어긋나도 음수를 적지 않는다
+    }
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  브라우저 화면 넘겨받기(사양 6.7): 위에 하늘 머리말, 가운데에 넘겨받은 화면, 아래에 조작 자리.
+  브라우저 화면 넘겨받기(사양 6.7): 바탕 위에 머리말, 그 아래에 넘겨받은 화면(채운 면)과 조작 자리.
   조작 자리는 한 겹이다: 남은 시간과 끝내기 → 키 줄 → 글 넣는 칸.
 -->
 <LinearLayout
@@ -16,11 +16,12 @@
         android:id="@+id/pageHeader"
         layout="@layout/view_page_header"/>
 
+    <!-- 넘겨받은 화면: 그림이 화면보다 작으면 둘레에 채운 면이 보인다. -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@color/sky_wash">
+        android:background="@color/fill_1">
 
         <dev.mooner.lucent.ui.handover.FrameView
             android:id="@+id/frame"
@@ -44,7 +45,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:textColor="@color/ink_muted"
+                android:textColor="@color/text_2"
                 tools:text="화면을 넘겨받는 중…"/>
 
             <TextView
@@ -62,7 +63,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/gutter"
-        android:paddingTop="@dimen/space_s"
+        android:paddingTop="@dimen/space_m"
         android:paddingBottom="@dimen/space_s">
 
         <LinearLayout
@@ -82,7 +83,7 @@
                     style="@style/Text.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/ink"
+                    android:textColor="@color/text_1"
                     tools:text="13분 32초 남았어요"/>
 
                 <TextView
@@ -101,7 +102,7 @@
 
             <TextView
                 android:id="@+id/done"
-                style="@style/Btn.Primary"
+                style="@style/Btn.Primary.Compact"
                 android:layout_marginStart="@dimen/space_s"
                 android:text="@string/handover_done"/>
         </LinearLayout>
@@ -109,7 +110,7 @@
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_s"
+            android:layout_marginTop="@dimen/space_m"
             android:scrollbars="none">
 
             <LinearLayout
@@ -121,29 +122,17 @@
 
         <!-- 글 넣기: 화면에서 칸을 먼저 누른 뒤 여기에 적어 보낸다. 값을 화면 상태·자동 완성에 남기지 않는다. -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_s"
-            android:background="@drawable/bg_composer"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="@dimen/space_inset">
+            style="@style/FieldBox"
+            android:layout_marginTop="@dimen/space_s">
 
             <EditText
                 android:id="@+id/text"
-                style="@style/Text.Body"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:background="@null"
+                style="@style/FieldInput"
                 android:hint="@string/handover_text_hint"
                 android:imeOptions="actionSend|flagNoPersonalizedLearning"
                 android:importantForAutofill="no"
                 android:inputType="textVisiblePassword|textNoSuggestions"
-                android:minHeight="@dimen/control"
-                android:paddingHorizontal="@dimen/space_m"
-                android:saveEnabled="false"
-                android:singleLine="true"/>
+                android:saveEnabled="false"/>
 
             <ImageButton
                 android:id="@+id/send"
@@ -153,7 +142,7 @@
                 android:contentDescription="@string/handover_send"
                 android:scaleType="center"
                 android:src="@drawable/ic_send"
-                app:tint="@color/on_sky"/>
+                app:tint="@color/on_accent"/>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

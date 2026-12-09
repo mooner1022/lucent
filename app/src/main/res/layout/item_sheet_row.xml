@@ -12,7 +12,7 @@
         android:layout_height="@dimen/icon_m"
         android:importantForAccessibility="no"
         android:src="@drawable/ic_shield"
-        app:tint="@color/ink_muted"/>
+        app:tint="@color/text_2"/>
 
     <TextView
         android:id="@+id/rowTitle"
@@ -30,7 +30,7 @@
         android:layout_marginStart="@dimen/space_s"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textColor="@color/ink_faint"
+        android:textColor="@color/text_3"
         tools:text="기본"/>
 
     <ImageView
@@ -38,5 +38,5 @@
         android:layout_height="@dimen/icon_m"
         android:importantForAccessibility="no"
         android:src="@drawable/ic_chevron"
-        app:tint="@color/ink_faint"/>
+        app:tint="@color/text_3"/>
 </LinearLayout>

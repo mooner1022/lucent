@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  맡은 일·에이전트·대화방의 줄: 묶음 면 안의 한 줄(docs/design.md 8장, 견본의 `.row.t2`).
+  앞자리 · 제목 ··············· 줄 끝의 값(때) · (대화방이 열리면) 화살표
+           둘째 줄 한 줄
+  앞자리에는 얼굴이나 상태의 아이콘 자리 가운데 하나가 놓인다(무엇을 놓을지는 WorkPane과 WorkGlyph가 정한다).
+  줄의 여백과 화살표는 설정의 줄(item_setting_row)과 같은 토큰이다. 줄 사이의 가는 선은 WorkPane이 글의 시작에 맞춰 긋는다.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:minHeight="@dimen/row_min_height"
+    android:paddingHorizontal="@dimen/row_pad"
+    android:paddingVertical="@dimen/row_pad_v">
+
+    <include
+        android:id="@+id/face"
+        layout="@layout/view_agent_face"
+        android:layout_width="@dimen/work_lead"
+        android:layout_height="@dimen/work_lead"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <!-- 상태의 아이콘 자리. 얼굴과 같은 자리에 놓이고 둘 가운데 하나만 보인다. -->
+    <FrameLayout
+        android:id="@+id/rowGlyph"
+        android:layout_width="@dimen/work_lead"
+        android:layout_height="@dimen/work_lead"
+        android:background="@drawable/bg_glyph"
+        android:visibility="invisible"
+        app:layout_constraintStart_toStartOf="@id/face"
+        app:layout_constraintTop_toTopOf="@id/face">
+
+        <ImageView
+            android:id="@+id/rowGlyphIcon"
+            android:layout_width="@dimen/icon_m"
+            android:layout_height="@dimen/icon_m"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            tools:src="@drawable/ic_clock"/>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/rowTitle"
+        style="@style/Text.Section"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_m"
+        android:layout_marginEnd="@dimen/space_s"
+        android:ellipsize="end"
+        android:maxLines="2"
+        app:layout_constraintEnd_toStartOf="@id/rowValue"
+        app:layout_constraintStart_toEndOf="@id/face"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="노트북 세 모델 가격 비교"/>
+
+    <!-- 줄 끝의 값: 마지막으로 바뀐 때. 숫자의 폭을 맞춰 위아래 줄이 가지런하다. -->
+    <TextView
+        android:id="@+id/rowValue"
+        style="@style/RowValue"
+        android:fontFeatureSettings="tnum"
+        app:layout_constraintBaseline_toBaselineOf="@id/rowTitle"
+        app:layout_constraintEnd_toStartOf="@id/rowChevron"
+        tools:text="33분 전"/>
+
+    <TextView
+        android:id="@+id/rowMeta"
+        style="@style/RowBody"
+        android:layout_width="0dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        app:layout_constraintEnd_toStartOf="@id/rowChevron"
+        app:layout_constraintStart_toStartOf="@id/rowTitle"
+        app:layout_constraintTop_toBottomOf="@id/rowTitle"
+        tools:text="스카우트 · 두 번째 모델의 가격을 찾는 중"/>
+
+    <ImageView
+        android:id="@+id/rowChevron"
+        android:layout_width="@dimen/row_chevron"
+        android:layout_height="@dimen/row_chevron"
+        android:layout_marginStart="@dimen/space_xs"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/face"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/face"
+        app:tint="@color/text_3"
+        tools:visibility="visible"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

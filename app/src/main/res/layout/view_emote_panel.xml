@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  이모지·스티커 판: 입력창의 이모지 단추를 누르면 키보드 자리에 열린다(다른 메신저와 같은 자리).
-  첫 줄은 두 갈래 전환(이모지 | 스티커)과 찾기 단추다. 찾기를 누르면 그 줄이 찾는 칸으로 바뀌고 키보드가 올라온다.
-  둘째 줄은 분류(최근, 목록의 분류들), 그 아래가 그림 격자다. 그림이 없으면 그 안내가 보인다.
+  이모지·스티커 판: 입력창의 이모지 단추를 누르면 키보드 자리에 열린다(다른 메신저와 같은 자리). 바탕 위에 놓이므로 면은
+  fill_1이고 테두리가 없다.
+  첫 줄은 두 갈래 전환(이모지 | 스티커: 채운 자리 bg_segment_track 안에서 고른 칸만 뜬 면이 된다)과 찾기 단추다. 찾기를 누르면
+  그 줄이 찾는 칸(bg_input)으로 바뀌고 키보드가 올라온다.
+  둘째 줄은 분류(최근, 목록의 분류들: 고른 것만 옅은 붓꽃색 면), 그 아래가 그림 격자다. 그림이 없으면 그 안내가 보인다.
 -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -24,7 +26,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@drawable/bg_sheet_group"
+            android:background="@drawable/bg_segment_track"
             android:orientation="horizontal"
             android:padding="@dimen/space_xs">
 
@@ -37,7 +39,7 @@
                 android:background="@drawable/bg_segment"
                 android:gravity="center"
                 android:text="@string/emote_emoji"
-                android:textColor="@color/ink"/>
+                android:textColor="@color/bar_item_ink"/>
 
             <TextView
                 android:id="@+id/tabStickers"
@@ -48,7 +50,7 @@
                 android:background="@drawable/bg_segment"
                 android:gravity="center"
                 android:text="@string/emote_sticker"
-                android:textColor="@color/ink"/>
+                android:textColor="@color/bar_item_ink"/>
         </LinearLayout>
 
         <!-- 찾는 중: 갈래 전환 자리에 찾는 칸이 놓인다. -->
@@ -58,14 +60,14 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@drawable/bg_sheet_group"
+            android:background="@drawable/bg_input"
             android:hint="@string/emote_search_hint_emoji"
             android:imeOptions="actionSearch|flagNoExtractUi"
             android:importantForAutofill="no"
             android:inputType="text"
             android:maxLines="1"
-            android:paddingHorizontal="@dimen/space_m"
-            android:textColorHint="@color/ink_faint"
+            android:paddingHorizontal="@dimen/row_pad"
+            android:textColorHint="@color/text_3"
             android:visibility="gone"/>
 
         <ImageButton
@@ -73,11 +75,11 @@
             android:layout_width="@dimen/button_height"
             android:layout_height="@dimen/button_height"
             android:layout_marginStart="@dimen/space_xs"
-            android:background="@drawable/bg_button_text"
+            android:background="@drawable/bg_icon_button"
             android:contentDescription="@string/emote_search"
             android:scaleType="center"
             android:src="@drawable/ic_search"
-            app:tint="@color/ink_muted"/>
+            app:tint="@color/text_2"/>
     </LinearLayout>
 
     <HorizontalScrollView
@@ -113,7 +115,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:gravity="center"
-            android:textColor="@color/ink_faint"
+            android:textColor="@color/text_2"
             android:visibility="gone"
             tools:text="아직 등록된 이모지가 없어요."/>
     </FrameLayout>

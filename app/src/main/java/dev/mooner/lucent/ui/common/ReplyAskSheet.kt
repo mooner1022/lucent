@@ -51,6 +51,7 @@ class ReplyAskSheet(private val activity: AppCompatActivity, private val hub: Lu
         binding.message.text = activity.getString(R.string.reply_ask_message, ask.app, ask.to)
         binding.quote.text = ask.text
         binding.send.setOnClickListener {
+            Haptics.confirm(it)
             answer(true)
             sheet.dismiss()
         }

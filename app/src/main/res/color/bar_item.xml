@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 바의 칸: 고른 자리는 붓꽃색 글자, 나머지는 옅은 잉크. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/accent_text" android:state_selected="true"/>
+    <item android:color="@color/text_2"/>
+</selector>

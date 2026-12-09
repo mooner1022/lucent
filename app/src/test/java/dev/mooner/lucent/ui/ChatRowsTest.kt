@@ -10,7 +10,6 @@ import dev.mooner.lucent.ui.chat.Row
 import dev.mooner.lucent.ui.chat.Source
 import dev.mooner.lucent.ui.chat.buildRows
 import dev.mooner.lucent.ui.chat.deviceOf
-import dev.mooner.lucent.ui.chat.isLongForm
 import dev.mooner.lucent.ui.chat.sourceOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -47,19 +46,19 @@ class ChatRowsTest {
     @Test fun `같은 쪽의 말이 3분 안에 이어지면 한 묶음이다 - 아바타는 첫 줄, 시각은 마지막 줄`() {
         val r = rows(item(at(19, 10, 0)), item(at(19, 10, 1)), item(at(19, 10, 2)))
             .filterIsInstance<Row.Message>()
-        assertEquals(listOf(true, false, false), r.map { it.avatar })
+        assertEquals(listOf(true, false, false), r.map { it.head })
         assertEquals(listOf(false, false, true), r.map { it.time })
     }
 
     @Test fun `3분을 넘기면 묶음이 갈린다`() {
         val r = rows(item(at(19, 10, 0)), item(at(19, 10, 5))).filterIsInstance<Row.Message>()
-        assertEquals(listOf(true, true), r.map { it.avatar })
+        assertEquals(listOf(true, true), r.map { it.head })
         assertEquals(listOf(true, true), r.map { it.time })
     }
 
     @Test fun `내 말과 루시아의 말은 묶이지 않는다`() {
         val r = rows(item(at(19, 10, 0), Sender.USER), item(at(19, 10, 0, 30), Sender.LUCIA)).filterIsInstance<Row.Message>()
-        assertTrue(r.all { it.avatar && it.time })
+        assertTrue(r.all { it.head && it.time })
     }
 
     @Test fun `진행 안내와 카드는 묶음을 끊는다`() {
@@ -69,7 +68,7 @@ class ChatRowsTest {
             item(at(19, 10, 0, 20)),
         )
         val messages = r.filterIsInstance<Row.Message>()
-        assertTrue(messages[1].avatar)
+        assertTrue(messages[1].head)
         assertTrue(r.any { it is Row.Note })
     }
 
@@ -83,8 +82,8 @@ class ChatRowsTest {
 
     @Test fun `쓰는 중이면 맨 끝에 붙는다`() {
         val r = rows(item(at(19, 10, 0)), typing = true)
-        assertTrue(r.last() === Row.Typing)
-        assertFalse(rows(item(at(19, 10, 0))).any { it === Row.Typing })
+        assertEquals(Row.Working(since = null, writing = true), r.last())
+        assertFalse(rows(item(at(19, 10, 0))).any { it is Row.Working })
     }
 
     @Test fun `출처 표시 - 앱 대화는 기기가 달라도 하나라 없고, Discord와 데몬은 있다`() {
@@ -126,7 +125,7 @@ class ChatRowsTest {
             ),
             typing = false, pressing = emptySet(), zone = zone, ownConversation = own,
         ).filterIsInstance<Row.Message>()
-        assertEquals(listOf(true, true, false), r.map { it.avatar })
+        assertEquals(listOf(true, true, false), r.map { it.head })
     }
 
     @Test fun `출처가 다른 말은 같은 묶음이 아니다`() {
@@ -135,7 +134,7 @@ class ChatRowsTest {
             listOf(item(at(19, 10, 0), conversation = own), item(at(19, 10, 1), conversation = "discord:dm:1")),
             typing = false, pressing = emptySet(), zone = zone, ownConversation = own,
         ).filterIsInstance<Row.Message>()
-        assertTrue(r[1].avatar)
+        assertTrue(r[1].head)
     }
 
     @Test fun `잇달아 온 진행 안내는 한 줄로 합친다 - 마지막 것이 보이고 열쇠는 첫 안내다`() {
@@ -166,32 +165,34 @@ class ChatRowsTest {
         assertEquals(2, r.size)
     }
 
-    @Test fun `일하는 중이면 맨 끝의 안내만 살아 있다`() {
+    @Test fun `일하는 중이면 맨 끝에 그 줄이 붙고 시작한 때를 싣는다`() {
         val note = item(at(19, 10, 0, 1), kind = Kind.NOTE, body = "찾는 중")
-        val live = buildRows(listOf(note), typing = true, pressing = emptySet(), zone = zone, working = true)
-        assertTrue(live.filterIsInstance<Row.Note>().single().live)
-        assertTrue(live.last() === Row.Typing)
+        val since = at(19, 10, 0)
+        val busy = buildRows(listOf(note), typing = false, pressing = emptySet(), zone = zone, working = true, busySince = since)
+        assertEquals(Row.Working(since, writing = false), busy.last())
+        // 쓰는 중이 일하는 중보다 먼저다.
+        val writing = buildRows(listOf(note), typing = true, pressing = emptySet(), zone = zone, working = true, busySince = since)
+        assertEquals(Row.Working(since, writing = true), writing.last())
 
         val idle = buildRows(listOf(note), typing = false, pressing = emptySet(), zone = zone, working = false)
-        assertFalse(idle.filterIsInstance<Row.Note>().single().live)
-
-        // 안내 뒤에 말이 왔으면 그 안내는 지난 일이다.
-        val past = buildRows(listOf(note, item(at(19, 10, 0, 5))), typing = false, pressing = emptySet(), zone = zone, working = true)
-        assertFalse(past.filterIsInstance<Row.Note>().single().live)
+        assertTrue(idle.none { it is Row.Working })
     }
 
-    @Test fun `긴 글은 넓은 지면을 쓴다 - 짧은 대화와 내 말은 말풍선 그대로`() {
-        assertFalse(isLongForm("오늘 3시에 회의가 있어요."))
-        assertFalse(isLongForm("두 가지예요.\n- 서류\n- 치과"))
-        assertTrue(isLongForm("할 일\n1. 서류 제출\n2. 치과 예약\n3. 프린터 청소"))
-        assertTrue(isLongForm("이렇게 해요.\n```\ncargo run\n```"))
-        assertTrue(isLongForm("## 오늘 정리\n회의가 두 개 있어요."))
-        assertTrue(isLongForm("| 항목 | 값 |\n|---|---|\n| 식비 | 32만 |"))
-        assertTrue(isLongForm("가".repeat(300)))
+    @Test fun `말 아래의 단추 줄은 루시아가 쉬고 있을 때 마지막 글에만 붙는다`() {
+        val first = item(at(19, 10, 0), body = "하나")
+        val last = item(at(19, 12, 0), body = "둘")
+        val idle = rows(first, last).filterIsInstance<Row.Message>()
+        assertEquals(listOf(false, true), idle.map { it.actions })
 
-        val long = "- 하나\n- 둘\n- 셋"
-        val r = rows(item(at(19, 10, 0), body = long), item(at(19, 10, 5), Sender.USER, body = long)).filterIsInstance<Row.Message>()
-        assertEquals(listOf(true, false), r.map { it.wide })
+        // 쓰는 중이거나 일하는 중이면 아직 답이 끝나지 않았다.
+        assertTrue(rows(first, last, typing = true).filterIsInstance<Row.Message>().none { it.actions })
+        val busy = buildRows(listOf(first, last), typing = false, pressing = emptySet(), zone = zone, working = true)
+        assertTrue(busy.filterIsInstance<Row.Message>().none { it.actions })
+
+        // 내 말이 마지막이면 붙지 않는다. 글이 없는 줄(스티커만)에도 붙지 않는다.
+        assertTrue(rows(first, item(at(19, 13, 0), Sender.USER, body = "셋")).filterIsInstance<Row.Message>().none { it.actions })
+        val sticker = item(at(19, 12, 0, 1), body = "").copy(sticker = StickerRef("s_1", "축하"))
+        assertTrue(rows(first, sticker).filterIsInstance<Row.Message>().none { it.actions })
     }
 
     @Test fun `스티커만 있는 줄은 바로 앞의 글과 한 묶음으로 이어진다`() {
@@ -201,9 +202,8 @@ class ChatRowsTest {
             item(at(19, 10, 1), Sender.USER, body = "").copy(sticker = StickerRef("s_2", "꾸벅")),
         ).filterIsInstance<Row.Message>()
         // 아바타는 글에, 시각은 스티커 아래에.
-        assertEquals(listOf(true, false, true), r.map { it.avatar })
+        assertEquals(listOf(true, false, true), r.map { it.head })
         assertEquals(listOf(false, true, true), r.map { it.time })
-        assertTrue(r.none { it.wide })
         assertEquals(listOf(null, "축하", "꾸벅"), r.map { it.item.sticker?.name })
     }
 }

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  꽃(문양). 디자인 언어 "맑음"의 다섯 잎 꽃: 꽃잎 한 장(ic_petal과 같은 모양)을 가운데(12, 12)를 축으로 72°씩 다섯 번 돌린 것.
+  선이 아니라 채운 모양이다. 색이 없는 한 가지 모양이라 놓는 자리에서 tint로 칠한다(하늘색. 금사는 승인 대기의 뜻이라
+  문양에 쓰지 않는다, design.md 11장).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:rotation="0" android:pivotX="12" android:pivotY="12">
+        <path android:fillColor="@android:color/white" android:pathData="M12 11c-2.3-2.3-2.3-5.6 0-8 2.3 2.4 2.3 5.7 0 8z"/>
+    </group>
+    <group android:rotation="72" android:pivotX="12" android:pivotY="12">
+        <path android:fillColor="@android:color/white" android:pathData="M12 11c-2.3-2.3-2.3-5.6 0-8 2.3 2.4 2.3 5.7 0 8z"/>
+    </group>
+    <group android:rotation="144" android:pivotX="12" android:pivotY="12">
+        <path android:fillColor="@android:color/white" android:pathData="M12 11c-2.3-2.3-2.3-5.6 0-8 2.3 2.4 2.3 5.7 0 8z"/>
+    </group>
+    <group android:rotation="216" android:pivotX="12" android:pivotY="12">
+        <path android:fillColor="@android:color/white" android:pathData="M12 11c-2.3-2.3-2.3-5.6 0-8 2.3 2.4 2.3 5.7 0 8z"/>
+    </group>
+    <group android:rotation="288" android:pivotX="12" android:pivotY="12">
+        <path android:fillColor="@android:color/white" android:pathData="M12 11c-2.3-2.3-2.3-5.6 0-8 2.3 2.4 2.3 5.7 0 8z"/>
+    </group>
+</vector>

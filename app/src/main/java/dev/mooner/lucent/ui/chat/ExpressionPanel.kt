@@ -21,6 +21,7 @@ import dev.mooner.lucent.databinding.ItemEmoteSectionBinding
 import dev.mooner.lucent.databinding.ViewEmotePanelBinding
 import dev.mooner.lucent.protocol.Expression
 import dev.mooner.lucent.ui.common.ExpressionImage
+import dev.mooner.lucent.ui.common.Haptics
 
 /**
  * 이모지·스티커 판(docs/emotes.md, app-expressions.md 7장). 입력창의 이모지 단추가 키보드 자리에 연다.
@@ -225,7 +226,10 @@ class ExpressionPanel(
             }
             val spoken = ctx.getString(if (sticker) R.string.sticker_spoken else R.string.emoji_spoken, title)
             b.root.contentDescription = if (expression.description.isBlank()) spoken else "$spoken, ${expression.description}"
-            b.root.setOnClickListener { onPick(expression) }
+            b.root.setOnClickListener {
+                Haptics.tick(it)
+                onPick(expression)
+            }
             b.root.setOnLongClickListener {
                 val shown = if (sticker) expression.name else ":${expression.name}:"
                 val about = listOf(expression.label, expression.description).filter { it.isNotBlank() }.joinToString(" · ")

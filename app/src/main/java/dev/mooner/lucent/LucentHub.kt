@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import dev.mooner.lucent.data.AgentStore
 import dev.mooner.lucent.data.AppSettings
 import dev.mooner.lucent.data.ChatStore
 import dev.mooner.lucent.data.Commands
@@ -27,6 +28,7 @@ import dev.mooner.lucent.net.LinkState
 import dev.mooner.lucent.net.RouteBase
 import dev.mooner.lucent.notify.Notifier
 import dev.mooner.lucent.notify.Seen
+import dev.mooner.lucent.protocol.AgentList
 import dev.mooner.lucent.protocol.ClientFrames
 import dev.mooner.lucent.protocol.CommandInfo
 import dev.mooner.lucent.protocol.CommandList
@@ -41,8 +43,20 @@ import dev.mooner.lucent.protocol.HandoverInput
 import dev.mooner.lucent.protocol.HandoverState
 import dev.mooner.lucent.protocol.InvokeReply
 import dev.mooner.lucent.protocol.LucentJson
+import dev.mooner.lucent.protocol.RoomList
+import dev.mooner.lucent.protocol.RoomPage
 import dev.mooner.lucent.protocol.ServerFrame
+import dev.mooner.lucent.protocol.TaskItem
+import dev.mooner.lucent.protocol.TaskList
+import dev.mooner.lucent.protocol.TaskSummary
 import dev.mooner.lucent.protocol.Welcome
+import dev.mooner.lucent.protocol.Work
+import java.io.File
+import dev.mooner.lucent.protocol.Notes
+import dev.mooner.lucent.protocol.NoteRemoved
+import dev.mooner.lucent.protocol.NotePut
+import dev.mooner.lucent.protocol.NoteList
+import dev.mooner.lucent.data.NotesStore
 import dev.mooner.lucent.protocol.describeError
 import dev.mooner.lucent.push.PushRegistrar
 import dev.mooner.lucent.tools.AskAnswer
@@ -63,6 +77,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -112,6 +128,12 @@ class LucentHub private constructor(private val app: Application) : GatewayConfi
     /** 루시아가 정한 프로필 그림(사양 8.7, 8.8). 화면은 `profile.face`를 본다. 없으면 앱의 기본 모습이다. */
     val profile = ProfileStore(app, scope, api::avatarFile)
 
+    /** 루시아가 일을 맡기거나 묻는 다른 에이전트들의 목록과 그림(사양 6.10, 12.9). 루시아의 얼굴은 [profile]이 쥔다. */
+    val agents = AgentStore(app, scope, api::agentAvatar)
+
+    /** 메모(사양 6.8, 12.7). 데몬과 맞추는 기기 쪽 사본이다. 화면은 `notes.notes`를 보고 `write`·`remove`로 바꾼다. */
+    val notes = NotesStore(File(app.filesDir, NotesStore.FILE), scope, NotesRemote())
+
     val link: StateFlow<LinkState> = gateway.state
 
     private val _welcome = MutableStateFlow(settings.lastWelcome)
@@ -127,6 +149,20 @@ class LucentHub private constructor(private val app: Application) : GatewayConfi
      * 다시 받은(`replay`) 안내는 지난 일이므로 넣지 않는다. 화면의 상태 줄이 이 값을 보인다.
      */
     val activity: StateFlow<String?> = _activity.asStateFlow()
+
+    private val _busySince = MutableStateFlow<Long?>(null)
+    /**
+     * 루시아가 답을 쓰거나 일하기 시작한 때([typing]이나 [activity]가 생긴 때). 가만히 있으면 null이다. 대화 끝의
+     * "지금 하는 중" 줄이 여기서부터 지난 시간을 보인다.
+     */
+    val busySince: StateFlow<Long?> = _busySince.asStateFlow()
+
+    private val _work = MutableStateFlow<TaskSummary?>(null)
+    /**
+     * 맡은 일의 요약(6.9): 하는 중인 것과 사람을 기다리는 것이 몇인가. 연결할 때와 `tasks` 프레임마다 읽는다(12.7). 맡은 일을
+     * 주지 않는 데몬이거나 연결이 없으면 null이다. 대화 화면의 머리말(상태 줄, 맡은 일 단추의 점)이 본다. 기기에 두지 않는다.
+     */
+    val work: StateFlow<TaskSummary?> = _work.asStateFlow()
 
     private val _pressing = MutableStateFlow<Map<String, Long>>(emptyMap())
     /** 버튼을 눌러 `card_closed`를 기다리는 카드(12.5). 그 카드의 버튼은 잠깐 잠근다. */
@@ -152,6 +188,13 @@ class LucentHub private constructor(private val app: Application) : GatewayConfi
     /** 화면이 잠깐 보일 안내(서버 오류 등). */
     val notices: SharedFlow<Notice> = _notices.asSharedFlow()
 
+    /** 번호 없는 프레임이 알린 "바뀌었다"(사양 5.5). 내용은 없고, 보고 있는 화면이 그것을 다시 읽는다. */
+    enum class WorkChange { TASKS, ROOMS }
+
+    private val _workChanges = MutableSharedFlow<WorkChange>(extraBufferCapacity = 8)
+    /** 맡은 일·대화방이 바뀌었다는 알림(`tasks`, `rooms` 프레임). 상자에 남지 않으므로 화면은 연결될 때마다도 읽는다. */
+    val workChanges: SharedFlow<WorkChange> = _workChanges.asSharedFlow()
+
     private fun notify(text: String, level: Notice.Level) {
         if (text.isNotBlank()) _notices.tryEmit(Notice(text, level))
     }
@@ -170,6 +213,7 @@ class LucentHub private constructor(private val app: Application) : GatewayConfi
     private var ackJob: Job? = null
     private var typingJob: Job? = null
     private var activityJob: Job? = null
+    private var workJob: Job? = null
     private var backgroundJob: Job? = null
     private val localIds = AtomicLong()
 
@@ -181,10 +225,18 @@ class LucentHub private constructor(private val app: Application) : GatewayConfi
         notifier.title = { profile.name.value ?: app.getString(R.string.assistant_name) }
         scope.launch { for (frame in gateway.frames) process(frame) }
         scope.launch {
+            combine(_typing, _activity) { typing, activity -> typing || activity != null }.distinctUntilChanged().collect { busy ->
+                _busySince.value = if (busy) _busySince.value ?: System.currentTimeMillis() else null
+            }
+        }
+        scope.launch {
             gateway.state.collect { state ->
                 if (state !is LinkState.Online && state !is LinkState.Connecting) {
                     _typing.value = false
                     clearActivity()
+                    // 끊긴 동안 바뀐 것은 알 수 없다. 다시 연결되면 읽는다.
+                    workJob?.cancel()
+                    _work.value = null
                     // 연결이 끊긴 채 `accepted`를 못 받은 말은 데몬이 받았는지 알 수 없다(12.3).
                     store.markSendingUnconfirmed()
                 }
@@ -300,6 +352,8 @@ class LucentHub private constructor(private val app: Application) : GatewayConfi
         notifier.clearAll()
         expressions.clear()
         profile.clear()
+        agents.clear()
+        notes.clear()
     }
 
     // ------------------------------------------------------------------ 받기
@@ -318,6 +372,13 @@ class LucentHub private constructor(private val app: Application) : GatewayConfi
                     profile.applyName(frame.name)
                     profile.apply(frame.avatar)
                 }
+                is ServerFrame.AgentsChanged -> scope.launch { syncAgents() }
+                is ServerFrame.RoomsChanged -> _workChanges.tryEmit(WorkChange.ROOMS)
+                is ServerFrame.TasksChanged -> {
+                    _workChanges.tryEmit(WorkChange.TASKS)
+                    syncWork()
+                }
+                is ServerFrame.NotesChanged -> notes.changed(frame.rev)
                 is ServerFrame.Seen -> onSeenElsewhere(frame.seq)
                 is ServerFrame.Alert -> onAlert(frame.seq)
                 is ServerFrame.Accepted -> frame.id?.let { store.setDelivery(it, Delivery.SENT) }
@@ -340,6 +401,8 @@ class LucentHub private constructor(private val app: Application) : GatewayConfi
             // 다른 데몬일 수 있다. 이모지·스티커의 사본과 프로필 그림도 버리고 아래에서 다시 받는다.
             expressions.clear()
             profile.clear()
+            agents.clear()
+            notes.clear()
         }
         store.putMeta(ChatStore.META_CLIENT, w.client)
 
@@ -374,6 +437,12 @@ class LucentHub private constructor(private val app: Application) : GatewayConfi
         // 루시아의 프로필. 필드가 없으면 그 기능이 없는 데몬이라 기본 이름·모습을 쓰고 서버에 묻지 않는다.
         profile.applyName(w.profile?.name)
         profile.apply(w.profile?.avatar)
+        // 에이전트 목록(12.9). 표시가 없는 데몬에서는 묻지 않고, 받아 둔 것도 그대로 둔다(들머리가 보이지 않는다).
+        if (Work.available(w)) scope.launch { syncAgents() }
+        // 맡은 일의 요약(6.9, 12.7). 주지 않는 데몬이면 머리말은 아무것도 보이지 않는다.
+        if (Work.tasks(w)) syncWork() else _work.value = null
+        // 메모(12.7). 맡지 않는 데몬이면 부르지 않고, 메모의 자리도 보이지 않는다.
+        notes.connected(Notes.available(w))
     }
 
     private suspend fun onResumed(r: ServerFrame.Resumed) {
@@ -745,6 +814,82 @@ class LucentHub private constructor(private val app: Application) : GatewayConfi
         }
     }
 
+    // ------------------------------------------------------------------ 에이전트와 대화방(6.9~6.11, 12.9)
+
+    /**
+     * 에이전트 목록을 읽어 저장소에 넘긴다. 연결할 때와 `agents` 프레임마다 부른다. 읽지 못하면 받아 둔 목록이 남고,
+     * 다음 연결에서 다시 읽는다.
+     */
+    private suspend fun syncAgents() {
+        try {
+            agents.apply(LucentJson.decodeFromJsonElement(AgentList.serializer(), call(Work.AGENTS, null)).agents)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "에이전트 목록을 읽지 못함: ${(e as? CallFailed)?.code ?: e::class.simpleName}")
+        }
+    }
+
+    /** 맡은 일을 읽어 요약을 고친다. 읽지 못하면 앞의 값을 그대로 둔다(다음 `tasks` 프레임이나 연결 때 다시 읽는다). */
+    private fun syncWork() {
+        workJob?.cancel()
+        workJob = scope.launch {
+            try {
+                _work.value = TaskSummary.of(tasks())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "맡은 일을 읽지 못함: ${(e as? CallFailed)?.code ?: e::class.simpleName}")
+            }
+        }
+    }
+
+    /** 맡은 일(6.9). 열려 있는 것과 지난 24시간 안에 끝난 것, 30개까지다. */
+    suspend fun tasks(): List<TaskItem> =
+        LucentJson.decodeFromJsonElement(TaskList.serializer(), call(Work.TASKS, null)).tasks
+
+    /** 대화방 목록의 한 쪽(6.11). [before]는 앞 답의 `next` 그대로다. 열린 방이 먼저, 그 안에서 최근에 바뀐 순이다. */
+    suspend fun rooms(before: String? = null): RoomList {
+        val params = buildJsonObject {
+            put("limit", ROOMS_PAGE)
+            if (before != null) put("before", before)
+        }
+        return LucentJson.decodeFromJsonElement(RoomList.serializer(), call(Work.ROOMS, params))
+    }
+
+    /** 대화방 하나와 그 말(6.11). [before]를 주면 그 말 id보다 앞의 것, 없으면 마지막 말들이다. 없는 방은 `not_found`다. */
+    suspend fun room(id: String, before: Long? = null): RoomPage {
+        val params = buildJsonObject {
+            put("id", id)
+            put("limit", ROOM_PAGE)
+            if (before != null) put("before", before)
+        }
+        return LucentJson.decodeFromJsonElement(RoomPage.serializer(), call(Work.ROOM, params))
+    }
+
+    /** 메모를 맞추는 길(6.8). 데몬이 받지 않은 것(`bad_params`)만 가려 알리고, 나머지 실패는 다음에 다시 한다. */
+    private inner class NotesRemote : NotesStore.Remote {
+        override suspend fun list(since: Long?): NoteList =
+            LucentJson.decodeFromJsonElement(NoteList.serializer(), call(Notes.LIST, buildJsonObject { if (since != null) put("since", since) }))
+
+        override suspend fun put(id: String, text: String, color: String, base: String?): NotePut {
+            val params = buildJsonObject {
+                put("id", id)
+                put("text", text)
+                put("color", color)
+                if (base != null) put("base", base)
+            }
+            return try {
+                LucentJson.decodeFromJsonElement(NotePut.serializer(), call(Notes.PUT, params))
+            } catch (e: CallFailed) {
+                if (e.code == ErrorCodes.BAD_PARAMS) throw NotesStore.Refused() else throw e
+            }
+        }
+
+        override suspend fun remove(id: String): NoteRemoved =
+            LucentJson.decodeFromJsonElement(NoteRemoved.serializer(), call(Notes.REMOVE, buildJsonObject { put("id", id) }))
+    }
+
     // ------------------------------------------------------------------ 명령(6.3, 6.4)
 
     class CallFailed(val code: String, message: String) : Exception(message)
@@ -1002,12 +1147,19 @@ class LucentHub private constructor(private val app: Application) : GatewayConfi
         private const val SEEN_DELAY_MS = 1_000L
         /** 푸시 `clear`를 받고 이 기기의 마지막 번호를 묻는 데 쓰는 시간. 넘으면 번호를 아는 알림만 치운다. */
         private const val CLEAR_ME_TIMEOUT_MS = 8_000L
-        private const val TYPING_HOLD_MS = 6_000L
+        /**
+         * 마지막 `typing` 뒤 "쓰는 중"을 남겨 두는 시간. 데몬은 쓰는 동안 8초마다 다시 보낸다(`engine.rs`의 `Typing::EVERY`,
+         * Discord 표시가 10초라서). 이보다 짧으면 돌림마다 표시가 사라졌다 다시 나타나므로, 8초에 늦게 오는 몫을 더한다.
+         */
+        private const val TYPING_HOLD_MS = 12_000L
         private const val ACTIVITY_HOLD_MS = 20_000L
         private const val PRESS_LOCK_MS = 8_000L
         private const val BACKGROUND_GRACE_MS = 30_000L
         private const val WAKE_WINDOW_MS = 20_000L
         private const val HISTORY_PAGE = 100
+        /** 대화방 목록의 한 쪽(기본값과 같다)과 방의 말 한 번(6.11). */
+        private const val ROOMS_PAGE = 20
+        private const val ROOM_PAGE = 50
         private const val GAP_PAGES = 3
         private const val GAP_OVERLAP_MS = 2 * 60_000L
         private const val CALL_TIMEOUT_MS = 15_000L

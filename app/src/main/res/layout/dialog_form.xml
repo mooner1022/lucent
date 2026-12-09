@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="@dimen/space_xl"
+        android:paddingHorizontal="@dimen/gutter"
         android:paddingTop="@dimen/space_s">
 
         <LinearLayout
@@ -22,12 +22,8 @@
         <!-- 보내지 못한 까닭(연결이 없다). 넣은 값은 그대로 둔다. -->
         <TextView
             android:id="@+id/problem"
-            style="@style/Text.Label"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/FieldNote"
             android:layout_marginTop="@dimen/space_s"
-            android:textColor="@color/error"
-            android:visibility="gone"
             tools:text="연결되어 있지 않아요"
             tools:visibility="visible"/>
     </LinearLayout>

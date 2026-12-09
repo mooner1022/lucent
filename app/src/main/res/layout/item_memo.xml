@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  메모 한 장(메모 자리에 쌓는 종이, NotesPane). 종이의 색은 메모의 내용이라 backgroundTint로 입힌다(note_*). 글은 아홉 줄까지
+  보이고, 루시아가 붙인 메모에만 꼬리(얼굴 · "Lucia가 붙임")가 붙는다. 한 장 전체가 누르는 자리이고, 누르면 그 종이가 시트로
+  올라온다(sheet_note). 때는 적지 않는다(사양 6.8: 앱은 updated_at의 뜻을 읽지 않는다).
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/note_gap"
+    android:background="@drawable/bg_note"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="@drawable/bg_card_row"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/note_pad"
+    android:paddingTop="@dimen/note_pad"
+    android:paddingBottom="@dimen/space_m"
+    tools:backgroundTint="@color/note_yellow">
+
+    <TextView
+        android:id="@+id/text"
+        style="@style/Text.Memo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="9"
+        tools:text="장 볼 것\n우유, 달걀, 대파\n식빵은 통밀로"/>
+
+    <LinearLayout
+        android:id="@+id/by"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/note_gap"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/face"
+            android:layout_width="@dimen/note_face"
+            android:layout_height="@dimen/note_face"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_avatar_placeholder"/>
+
+        <TextView
+            android:id="@+id/byText"
+            style="@style/Text.Caption"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_s"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/wantedsans_medium"
+            android:maxLines="1"
+            android:textColor="@color/text_2"
+            tools:text="Lucia가 붙임"/>
+    </LinearLayout>
+</LinearLayout>

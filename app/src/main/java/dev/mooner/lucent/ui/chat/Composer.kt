@@ -5,11 +5,14 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.view.LayoutInflater
 import android.widget.Toast
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.updatePaddingRelative
 import androidx.core.widget.ImageViewCompat
 import androidx.core.widget.doAfterTextChanged
@@ -27,6 +30,7 @@ import dev.mooner.lucent.protocol.FileRef
 import dev.mooner.lucent.ui.common.ExpressionImage
 import dev.mooner.lucent.ui.common.FileIcons
 import dev.mooner.lucent.ui.common.Format
+import dev.mooner.lucent.ui.common.Haptics
 import dev.mooner.lucent.ui.common.Motion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -37,7 +41,8 @@ import kotlinx.coroutines.launch
  * 글 칸, 파일 올리기, 보내기 단추(사양 12.4). 상황에 맞춰 바뀐다(docs/design.md 7장).
  *
  * - 보내기 단추는 글이나 첨부가 있을 때만 나타난다(비활성 회색 단추를 두지 않는다). 오프라인이면 흐려지고 눌러도 보내지 않는다.
- * - 글 칸에 초점이 있으면 상자의 윤곽선이 하늘색으로 켜진다. 첨부 칩은 상자 밖(위)에 놓인다.
+ * - 입력창은 채운 면 하나다. 글 칸에 초점이 있는 동안 옅은 붓꽃색 둘레가 생긴다(상자를 activated로 만든다). 첨부 칩은 상자 안,
+ *   글 칸 위에 놓인다.
  * - 안내 글(hint)은 지금 상황이 정한다: 평소, 승인 대기 중, 오프라인. 글은 오프라인에서도 쓸 수 있다.
  * - + 단추는 "더하기" 시트를 연다(사진·파일, 권한 모드·주 모델). 연결이 없어도 열린다.
  * - 글 칸 오른쪽의 이모지 단추는 키보드 자리에 이모지·스티커 판을 연다(다른 메신저와 같은 자리). 이모지·스티커를 다루지 않는
@@ -88,18 +93,31 @@ class Composer(
 
     init {
         binding.input.doAfterTextChanged {
+            binding.hint.isVisible = it.isNullOrEmpty()
             updateSend()
             updateCompletions()
         }
-        // 글 칸에 초점이 있으면 상자의 윤곽선이 하늘색으로 켜진다.
+        // 안내 글은 글 칸 밑에 깔린 한 줄이다(view_composer). 글 칸에는 hint가 없으므로 읽어 주는 말을 여기서 잇는다.
+        ViewCompat.setAccessibilityDelegate(binding.input, object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                val hint = binding.hint.text
+                info.hintText = hint
+                if (binding.input.text.isEmpty()) {
+                    info.text = hint
+                    info.isShowingHintText = true
+                }
+            }
+        })
+        // 글 칸에 초점이 있는 동안 상자에 옅은 붓꽃색 둘레가 생긴다(bg_composer의 activated 상태).
         binding.input.setOnFocusChangeListener { _, focused ->
             binding.box.isActivated = focused
             if (focused) onInputFocused()
         }
-        // 초점이 오갈 때 윤곽선이 한 번에 바뀌지 않고 번지듯 켜지고 꺼진다.
+        // 초점이 오갈 때 둘레가 한 번에 바뀌지 않고 번지듯 켜지고 꺼진다.
         if (motion) (binding.box.background as? StateListDrawable)?.run {
-            setEnterFadeDuration(FOCUS_MS)
-            setExitFadeDuration(FOCUS_MS)
+            setEnterFadeDuration(Motion.STANDARD.toInt())
+            setExitFadeDuration(Motion.STANDARD.toInt())
         }
         binding.send.setOnClickListener { submit() }
         binding.attach.setOnClickListener { onAdd() }
@@ -121,7 +139,7 @@ class Composer(
     /** 지금 상황에 맞는 안내 글과 보내기 가능 여부. */
     fun setContext(online: Boolean, hint: CharSequence) {
         this.online = online
-        if (binding.input.hint?.toString() != hint.toString()) binding.input.hint = hint
+        if (binding.hint.text.toString() != hint.toString()) binding.hint.text = hint
         updateSend()
     }
 
@@ -149,7 +167,7 @@ class Composer(
         binding.emote.setImageResource(if (open) R.drawable.ic_keyboard else R.drawable.ic_emote)
         ImageViewCompat.setImageTintList(
             binding.emote,
-            android.content.res.ColorStateList.valueOf(activity.getColor(if (open) R.color.sky_deep else R.color.ink_muted)),
+            android.content.res.ColorStateList.valueOf(activity.getColor(if (open) R.color.accent_text else R.color.text_2)),
         )
         binding.emote.contentDescription = activity.getString(if (open) R.string.emote_keyboard else R.string.emote_title)
     }
@@ -309,8 +327,8 @@ class Composer(
             chip.progress.setProgressCompat(a.percent, false)
             if (a.error != null) {
                 chip.icon.setImageResource(R.drawable.ic_warning)
-                ImageViewCompat.setImageTintList(chip.icon, android.content.res.ColorStateList.valueOf(activity.getColor(R.color.error)))
-                chip.name.setTextColor(activity.getColor(R.color.error))
+                ImageViewCompat.setImageTintList(chip.icon, android.content.res.ColorStateList.valueOf(activity.getColor(R.color.danger)))
+                chip.name.setTextColor(activity.getColor(R.color.danger))
                 chip.root.setOnClickListener { upload(a); render() }
                 chip.root.contentDescription = activity.getString(R.string.attachment_retry, a.name)
             } else if (a.ref != null) {
@@ -343,7 +361,7 @@ class Composer(
                 binding.send.alpha = 0f
                 binding.send.scaleX = SEND_FROM_SCALE
                 binding.send.scaleY = SEND_FROM_SCALE
-                binding.send.animate().alpha(target).scaleX(1f).scaleY(1f).setDuration(SEND_MS)
+                binding.send.animate().alpha(target).scaleX(1f).scaleY(1f).setDuration(Motion.QUICK).setInterpolator(Motion.enter)
                     .withEndAction {
                         appearing = false
                         binding.send.alpha = if (online) 1f else OFFLINE_ALPHA
@@ -367,12 +385,16 @@ class Composer(
         val files = attachments.mapNotNull { it.ref }
         val text = binding.input.text.toString()
         sending = true
+        Haptics.confirm(binding.send)
         updateSend()
         scope.launch {
             try {
                 when (val result = onSend(text, files)) {
                     LucentHub.SendResult.Sent -> clear()
-                    is LucentHub.SendResult.Rejected -> Toast.makeText(activity, result.reason, Toast.LENGTH_SHORT).show()
+                    is LucentHub.SendResult.Rejected -> {
+                        Haptics.reject(binding.send)
+                        Toast.makeText(activity, result.reason, Toast.LENGTH_SHORT).show()
+                    }
                 }
             } finally {
                 sending = false
@@ -392,8 +414,6 @@ class Composer(
     private companion object {
         const val OFFLINE_ALPHA = 0.4f
         const val SEND_FROM_SCALE = 0.6f
-        const val SEND_MS = 140L
-        const val FOCUS_MS = 160
         const val COMPLETION_MAX = 12
         /** 글 칸이 글 말고 받는 것. 키보드는 이 목록을 보고 그림·GIF를 넣을 수 있는지 안다. */
         val RECEIVED_TYPES = arrayOf("image/*")

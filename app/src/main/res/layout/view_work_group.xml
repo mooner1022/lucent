@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  맡은 일의 묶음 하나(WorkPane): 묶음 이름과 그 곁의 수(없을 수 있다. 갈래의 이름은 자리의 큰 제목이 이미 말한다), 그 아래에 줄을 담는 면.
+  설정의 묶음(view_section)과 같은 짜임·간격이다. 면의 색은 놓이는 곳을 따른다(WorkPane.Surface). 묶음 사이의 간격은 WorkPane이 정한다.
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/gutter">
+
+    <LinearLayout
+        android:id="@+id/groupHead"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_xs"
+        android:layout_marginBottom="@dimen/space_s"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/groupTitle"
+            style="@style/SectionLabel"
+            android:accessibilityHeading="true"
+            tools:text="기다리는 중"/>
+
+        <TextView
+            android:id="@+id/groupCount"
+            style="@style/Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_s"
+            android:fontFeatureSettings="tnum"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            tools:text="1"
+            tools:visibility="visible"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/groupRows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_group"
+        android:orientation="vertical"/>
+</LinearLayout>

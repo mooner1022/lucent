@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  입력창. 첨부 칩은 입력창 상자 밖(위)에 놓여 상자 안에 상자가 생기지 않는다.
-  상자는 radius_l 한 덩어리이고 안쪽 단추는 radius_m이다(안쪽 여백 space_inset = 16 − 12).
-  보내기 단추는 글이나 첨부가 있을 때만 나타나고, 글 칸에 초점이 있으면 윤곽선이 하늘색으로 켜진다.
+  입력창: 채운 면 하나(bg_composer: fill_1, radius_composer). 테두리가 없고, 글 칸에 초점이 있는 동안만 옅은 붓꽃색 둘레가
+  생긴다(Composer가 상자를 activated로 만든다). 안쪽 여백은 composer_pad다(바깥 곡률 − 보내기 단추의 곡률).
+  - 보낼 파일의 칩은 상자 안, 글 칸 위에 놓인다(채운 면 위라 바탕색으로 뚫은 칩이다: item_attachment_chip).
+  - 아랫줄: 더하기 · 글 칸 · 이모지 · 보내기. 보내기 단추는 붓꽃색 둥근 네모이고 글이나 첨부가 있을 때만 나타난다.
+  - 이모지 자동 완성의 후보는 상자 밖(위)에 놓인다.
+  - 안내 글은 글 칸의 hint가 아니라 그 밑에 깔린 한 줄(@id/hint)이다. 글 칸의 높이는 쓴 글의 줄 수로만 정해진다
+    (hint는 좁은 폭에서 두 줄로 꺾이고, 짧은 글로 바뀌어도 글 칸이 다시 재지 않아 높이가 남는다).
 -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -11,22 +15,6 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
-
-    <HorizontalScrollView
-        android:id="@+id/attachmentsScroll"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/space_s"
-        android:scrollbars="none"
-        android:visibility="gone"
-        tools:visibility="visible">
-
-        <LinearLayout
-            android:id="@+id/attachments"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"/>
-    </HorizontalScrollView>
 
     <!-- 이모지 자동 완성: `:` 다음에 두 글자를 쓰면 맞는 이모지가 여기 놓인다(docs/emotes.md). -->
     <HorizontalScrollView
@@ -49,59 +37,102 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_composer"
-        android:gravity="bottom"
-        android:orientation="horizontal"
-        android:padding="@dimen/space_inset">
+        android:orientation="vertical"
+        android:padding="@dimen/composer_pad">
 
-        <ImageButton
-            android:id="@+id/attach"
-            android:layout_width="@dimen/control"
-            android:layout_height="@dimen/control"
-            android:background="@drawable/bg_button_text"
-            android:contentDescription="@string/composer_attach"
-            android:scaleType="center"
-            android:src="@drawable/ic_add"
-            app:tint="@color/ink_muted"/>
-
-        <EditText
-            android:id="@+id/input"
-            style="@style/Text.Body"
-            android:layout_width="0dp"
+        <HorizontalScrollView
+            android:id="@+id/attachmentsScroll"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="@null"
-            android:hint="@string/composer_hint_offline"
-            android:importantForAutofill="no"
-            android:inputType="textMultiLine|textCapSentences"
-            android:maxLines="5"
-            android:minHeight="@dimen/control"
-            android:paddingStart="@dimen/space_s"
-            android:paddingEnd="@dimen/space_xs"
-            android:paddingVertical="@dimen/space_s"
-            android:textColorHint="@color/ink_faint"/>
-
-        <!-- 이모지·스티커 판을 키보드 자리에 연다. 열려 있으면 키보드 아이콘으로 바뀐다. 이 기능이 있는 데몬일 때만 보인다. -->
-        <ImageButton
-            android:id="@+id/emote"
-            android:layout_width="@dimen/control"
-            android:layout_height="@dimen/control"
-            android:background="@drawable/bg_button_text"
-            android:contentDescription="@string/emote_title"
-            android:scaleType="center"
-            android:src="@drawable/ic_emote"
+            android:layout_marginBottom="@dimen/space_xs"
+            android:scrollbars="none"
             android:visibility="gone"
-            app:tint="@color/ink_muted"/>
+            tools:visibility="visible">
 
-        <ImageButton
-            android:id="@+id/send"
-            android:layout_width="@dimen/control"
-            android:layout_height="@dimen/control"
-            android:background="@drawable/bg_send"
-            android:contentDescription="@string/composer_send"
-            android:scaleType="center"
-            android:src="@drawable/ic_send"
-            android:visibility="gone"
-            app:tint="@color/on_sky"
-            tools:visibility="visible"/>
+            <LinearLayout
+                android:id="@+id/attachments"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"/>
+        </HorizontalScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:gravity="bottom"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/attach"
+                android:layout_width="@dimen/control"
+                android:layout_height="@dimen/control"
+                android:background="@drawable/bg_icon_button"
+                android:contentDescription="@string/composer_attach"
+                android:padding="@dimen/control_pad_row_icon"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_add"
+                app:tint="@color/text_2"/>
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1">
+
+                <!-- 안내 글: 늘 한 줄이고 넘치면 끝을 줄인다. 글이 있으면 숨는다. 읽어 주는 말은 글 칸이 맡는다(Composer). -->
+                <TextView
+                    android:id="@+id/hint"
+                    style="@style/Text.BodyTight"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/control"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:importantForAccessibility="no"
+                    android:maxLines="1"
+                    android:paddingHorizontal="@dimen/space_xs"
+                    android:text="@string/composer_hint_offline"
+                    android:textColor="@color/text_3"/>
+
+                <EditText
+                    android:id="@+id/input"
+                    style="@style/Text.BodyTight"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:importantForAutofill="no"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:maxLines="5"
+                    android:minHeight="@dimen/control"
+                    android:paddingHorizontal="@dimen/space_xs"
+                    android:paddingVertical="@dimen/space_s"
+                    tools:ignore="LabelFor"/>
+            </FrameLayout>
+
+            <!-- 이모지·스티커 판을 키보드 자리에 연다. 열려 있으면 키보드 아이콘으로 바뀐다. 이 기능이 있는 데몬일 때만 보인다. -->
+            <ImageButton
+                android:id="@+id/emote"
+                android:layout_width="@dimen/control"
+                android:layout_height="@dimen/control"
+                android:background="@drawable/bg_icon_button"
+                android:contentDescription="@string/emote_title"
+                android:padding="@dimen/control_pad_row_icon"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_emote"
+                android:visibility="gone"
+                app:tint="@color/text_2"/>
+
+            <ImageButton
+                android:id="@+id/send"
+                android:layout_width="@dimen/control"
+                android:layout_height="@dimen/control"
+                android:background="@drawable/bg_send"
+                android:contentDescription="@string/composer_send"
+                android:padding="@dimen/control_pad_icon_m"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_send"
+                android:visibility="gone"
+                app:tint="@color/on_accent"
+                tools:visibility="visible"/>
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

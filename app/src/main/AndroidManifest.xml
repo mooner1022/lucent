@@ -60,10 +60,6 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize"/>
 
-        <activity
-            android:name=".ui.settings.SettingsActivity"
-            android:exported="false"/>
-
         <!-- 받아 둔 그림(미리보기의 그림, PDF의 쪽, 루시아의 얼굴)을 크게 보는 화면. -->
         <activity
             android:name=".ui.common.ImageViewerActivity"
@@ -74,6 +70,11 @@
             android:name=".ui.handover.HandoverActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"/>
+
+        <!-- 에이전트와 나눈 대화방 보기(사양 12.9): 읽기만 한다. 맡은 일·에이전트·대화방의 목록은 대화 화면의 한 자리다(WorkTab). -->
+        <activity
+            android:name=".ui.agents.RoomActivity"
+            android:exported="false"/>
 
         <!-- 휴대폰에 온 알림을 기록한다(notifications.recent). 사용자가 시스템 설정에서 알림 접근을 허용해야 붙는다. -->
         <service

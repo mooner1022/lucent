@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 섹션: 이름과 설명은 페이지 위에, 행은 묶음 면 하나 안에(페이지 → 면 → 행, 두 겹). 행 사이는 가는 선. -->
+<!--
+  묶음: 작은 이름(과 안내 한 줄)은 바탕 위에, 줄은 채운 면 하나(bg_group) 안에 놓인다(바탕 → 면 → 줄, 두 겹).
+  면에는 테두리가 없고, 줄 사이에만 가는 선이 있다(Sections.divider). 첫 묶음의 위 여백은 Sections가 없앤다.
+-->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/space_xl"
@@ -10,20 +14,24 @@
 
     <TextView
         android:id="@+id/sectionTitle"
-        style="@style/SectionTitle"
-        android:layout_marginStart="@dimen/space_xs"/>
+        style="@style/SectionLabel"
+        android:layout_marginHorizontal="@dimen/space_xs"
+        android:accessibilityHeading="true"
+        tools:text="휴대폰 기능"/>
 
     <TextView
         android:id="@+id/sectionHint"
-        style="@style/SectionBody"
+        style="@style/SectionNote"
         android:layout_marginHorizontal="@dimen/space_xs"
-        android:visibility="gone"/>
+        android:visibility="gone"
+        tools:text="켠 것만, 앱이 열려 있는 동안에만 루시아가 써요."
+        tools:visibility="visible"/>
 
     <LinearLayout
         android:id="@+id/sectionRows"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_m"
-        android:background="@drawable/bg_card"
+        android:layout_marginTop="@dimen/space_s"
+        android:background="@drawable/bg_group"
         android:orientation="vertical"/>
 </LinearLayout>

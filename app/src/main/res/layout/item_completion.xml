@@ -29,6 +29,6 @@
         android:ellipsize="end"
         android:maxWidth="@dimen/chip_text_max_width"
         android:maxLines="1"
-        android:textColor="@color/ink"
+        android:textColor="@color/text_1"
         tools:text="루시아 웃음"/>
 </LinearLayout>

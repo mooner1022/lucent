@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 뜬 면(바) 위의 칸에 찍는 점: 바탕색 테를 두른 원. 안쪽 원(@id/dot)의 색은 코드가 칠한다(Dots). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="oval"><solid android:color="@color/raised"/></shape></item>
+    <item
+        android:id="@+id/dot"
+        android:bottom="@dimen/badge_ring"
+        android:end="@dimen/badge_ring"
+        android:start="@dimen/badge_ring"
+        android:top="@dimen/badge_ring">
+        <shape android:shape="oval"><solid android:color="@color/attn_dot"/></shape>
+    </item>
+</layer-list>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  지금 하는 중: 대화의 맨 끝에 놓이는 한 줄. 꽃(잎이 차례로 밝아지는 BlossomView) · "쓰는 중 · 1분 13초".
+  루시아가 답을 쓰거나 일하는 동안에만 있고, 얼마나 지났는지를 함께 보인다(오래 걸리는 일도 멈춘 것이 아님을 알게).
+  화면에서 오래 이어지는 움직임은 이 꽃 하나다. 지난 시간의 숫자는 폭이 같은 꼴이라 1초마다 글이 흔들리지 않는다.
+  읽어 주는 글(이름이 든 "쓰는 중")은 목록이 정한다(ChatAdapter.name).
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/working"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/gutter"
+    android:paddingTop="@dimen/space_l">
+
+    <dev.mooner.lucent.ui.common.BlossomView
+        android:layout_width="@dimen/icon_m"
+        android:layout_height="@dimen/icon_m"
+        android:importantForAccessibility="no"/>
+
+    <TextView
+        android:id="@+id/label"
+        style="@style/Text.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_s"
+        android:fontFeatureSettings="tnum"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        tools:text="쓰는 중 · 1분 13초"/>
+</LinearLayout>

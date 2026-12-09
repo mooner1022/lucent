@@ -23,9 +23,12 @@ object PromptDialog {
         val binding = DialogPromptBinding.inflate(LayoutInflater.from(context))
         val max = prompt.maxLen.coerceAtLeast(1)
         val min = prompt.minLen.coerceIn(0, max)
-        binding.inputLayout.hint = prompt.label.ifBlank { context.getString(R.string.prompt_default_label) }
-        binding.inputLayout.counterMaxLength = max
-        prompt.placeholder?.let { binding.inputLayout.placeholderText = it }
+        binding.inputLabel.text = prompt.label.ifBlank { context.getString(R.string.prompt_default_label) }
+        prompt.placeholder?.let { binding.input.hint = it }
+        fun count() {
+            binding.inputCount.text = context.getString(R.string.field_count, binding.input.text?.length ?: 0, max)
+        }
+        count()
 
         val dialog: AlertDialog = MaterialAlertDialogBuilder(context)
             .setTitle(prompt.title.ifBlank { context.getString(R.string.prompt_default_title) })
@@ -40,8 +43,8 @@ object PromptDialog {
             val value = binding.input.text.toString().trim()
             val length = value.codePointCount(0, value.length)
             when {
-                length < min -> binding.inputLayout.error = context.getString(R.string.prompt_too_short, min)
-                length > max -> binding.inputLayout.error = context.getString(R.string.prompt_too_long, max)
+                length < min -> Fields.error(binding.inputError, context.getString(R.string.prompt_too_short, min))
+                length > max -> Fields.error(binding.inputError, context.getString(R.string.prompt_too_long, max))
                 else -> {
                     dialog.dismiss()
                     onSubmit(value)
@@ -57,7 +60,10 @@ object PromptDialog {
         binding.input.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) { submit(); true } else false
         }
-        binding.input.doAfterTextChanged { binding.inputLayout.error = null }
+        binding.input.doAfterTextChanged {
+            Fields.error(binding.inputError, null)
+            count()
+        }
         dialog.show()
     }
 }

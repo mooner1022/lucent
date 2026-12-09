@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 메모 시트의 단추(떼기, 다 됐어요): 색이 입혀진 종이 위라 뜬 면(raised)으로 채운다. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/fill_3">
+    <item><shape android:shape="rectangle"><solid android:color="@color/raised"/><corners android:radius="@dimen/radius_button"/></shape></item>
+</ripple>

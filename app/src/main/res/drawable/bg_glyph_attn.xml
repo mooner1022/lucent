@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 기다림을 알리는 아이콘 자리. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="@color/attn_soft"/><corners android:radius="@dimen/radius_s"/></shape>

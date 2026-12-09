@@ -68,4 +68,36 @@ class MarkdownBlocksTest {
         val text = "값 | 뜻\n---"
         assertEquals(listOf(Block.Text(text)), MarkdownBlocks.split(text))
     }
+
+    @Test
+    fun `맞춤을 정하지 않은 칸은 내용을 보고 정한다 - 첫 칸은 앞, 수뿐인 칸은 뒤`() {
+        val table = MarkdownBlocks.split(
+            """
+            | 항목 | 11월 | 지난달보다 | 메모 |
+            |---|---|---|---|
+            | 식비 | 32만 | −4만 | 외식이 줄었어요 |
+            | 교통 | 9만 | +1만 | 택시 2번 |
+            | 구독 | **4.2만** | — | |
+            """.trimIndent(),
+        ).single() as Block.Table
+        assertEquals(listOf(Align.AUTO, Align.AUTO, Align.AUTO, Align.AUTO), table.aligns)
+        assertEquals(listOf(Align.START, Align.END, Align.END, Align.START), (0..3).map(table::alignOf))
+    }
+
+    @Test
+    fun `수로 읽히는 값 - 부호, 통화, 자릿점, 짧은 단위`() {
+        fun align(vararg values: String) = Block.Table(listOf("이름", "값"), listOf(Align.AUTO, Align.AUTO), values.map { listOf("가", it) }).alignOf(1)
+        assertEquals(Align.END, align("1,289,000원", "\$0.42", "12%", "-3", "2/12"))
+        assertEquals(Align.END, align("`42`", "~7분"))
+        // 글이 하나라도 섞이면 앞에 맞춘다. 줄표뿐인 칸도 수가 아니다.
+        assertEquals(Align.START, align("1,000원", "없음"))
+        assertEquals(Align.START, align("—", "-"))
+        assertEquals(Align.START, align("2026년 12월 9일"))
+    }
+
+    @Test
+    fun `구분 줄이 정한 맞춤은 내용보다 먼저다`() {
+        val table = MarkdownBlocks.split("| 이름 | 값 |\n|--:|:--|\n| 가 | 1 |").single() as Block.Table
+        assertEquals(listOf(Align.END, Align.START), (0..1).map(table::alignOf))
+    }
 }

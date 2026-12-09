@@ -10,7 +10,7 @@
     android:layout_width="@dimen/image_preview_min_width"
     android:layout_height="@dimen/image_preview_min_height"
     android:layout_marginTop="@dimen/space_s"
-    android:background="@color/sky_wash"
+    android:background="@color/accent_soft"
     android:foreground="?attr/selectableItemBackground"
     android:scaleType="centerCrop"
     app:shapeAppearanceOverlay="@style/ShapeAppearance.Lucent.Image"/>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 누를 수 있는 채운 면(파일 줄, 칩). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/fill_3">
+    <item><shape android:shape="rectangle"><solid android:color="@color/fill_1"/><corners android:radius="@dimen/radius_m"/></shape></item>
+</ripple>

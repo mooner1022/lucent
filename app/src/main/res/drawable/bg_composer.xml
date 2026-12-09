@@ -1,18 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 입력창: radius_l 한 덩어리. 글을 쓰는 중(activated)이면 윤곽선이 하늘색으로 켜진다. -->
+<!-- 입력창: 채운 면. 글을 넣는 동안 옅은 붓꽃색 둘레가 생긴다. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_activated="true">
-        <shape android:shape="rectangle">
-            <solid android:color="@color/surface"/>
-            <corners android:radius="@dimen/radius_l"/>
-            <stroke android:width="@dimen/stroke_emphasis" android:color="@color/sky"/>
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="@color/surface"/>
-            <corners android:radius="@dimen/radius_l"/>
-            <stroke android:width="@dimen/stroke" android:color="@color/line"/>
-        </shape>
-    </item>
+    <item android:state_activated="true"><shape android:shape="rectangle"><solid android:color="@color/fill_1"/><corners android:radius="@dimen/radius_composer"/><stroke android:width="@dimen/stroke_emphasis" android:color="@color/accent_soft"/></shape></item>
+    <item><shape android:shape="rectangle"><solid android:color="@color/fill_1"/><corners android:radius="@dimen/radius_composer"/></shape></item>
 </selector>

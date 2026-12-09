@@ -3,19 +3,12 @@ package dev.mooner.lucent.ui.chat
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.ColorStateList
-import android.content.res.Configuration
-import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
-import android.transition.AutoTransition
-import android.transition.ChangeBounds
-import android.transition.Fade
 import android.transition.TransitionManager
-import android.transition.TransitionSet
+import android.view.View
+import android.view.ViewGroup
 import android.widget.PopupMenu
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.PickVisualMediaRequest
@@ -23,14 +16,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
-import androidx.core.widget.ImageViewCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -51,6 +42,8 @@ import dev.mooner.lucent.protocol.ErrorCodes
 import dev.mooner.lucent.protocol.Expression
 import dev.mooner.lucent.protocol.FileRef
 import dev.mooner.lucent.protocol.Handover
+import dev.mooner.lucent.protocol.TaskSummary
+import dev.mooner.lucent.protocol.Work
 import dev.mooner.lucent.protocol.LucentJson
 import dev.mooner.lucent.tools.ReplyAsk
 import dev.mooner.lucent.ui.common.EmojiSpans
@@ -59,8 +52,10 @@ import dev.mooner.lucent.ui.common.FileActions
 import dev.mooner.lucent.ui.common.FilePreview
 import dev.mooner.lucent.ui.common.FormDialog
 import dev.mooner.lucent.ui.common.Format
+import dev.mooner.lucent.ui.common.Haptics
 import dev.mooner.lucent.ui.common.Markdown
 import dev.mooner.lucent.ui.common.Motion
+import dev.mooner.lucent.ui.common.placeHeader
 import dev.mooner.lucent.ui.common.Peeks
 import dev.mooner.lucent.ui.common.Plain
 import dev.mooner.lucent.ui.common.PromptDialog
@@ -69,12 +64,20 @@ import dev.mooner.lucent.ui.common.SheetDialog
 import dev.mooner.lucent.ui.common.TextSheet
 import dev.mooner.lucent.ui.common.enableAppEdgeToEdge
 import dev.mooner.lucent.ui.common.sideInset
+import dev.mooner.lucent.ui.agents.NowSheet
+import dev.mooner.lucent.ui.agents.WorkPane
+import dev.mooner.lucent.ui.agents.WorkTab
+import dev.mooner.lucent.ui.common.Dots
+import dev.mooner.lucent.ui.main.FrameShape
+import dev.mooner.lucent.ui.main.NavBar
+import dev.mooner.lucent.ui.main.TabPane
+import dev.mooner.lucent.ui.notes.NotesPane
+import dev.mooner.lucent.ui.settings.SettingsPane
+import dev.mooner.lucent.protocol.Notes
+import androidx.core.view.children
 import dev.mooner.lucent.ui.handover.HandoverActivity
-import dev.mooner.lucent.ui.settings.SettingsActivity
 import dev.mooner.lucent.ui.setup.SetupActivity
-import dev.mooner.lucent.ui.sky.Mood
-import dev.mooner.lucent.ui.sky.Moon
-import dev.mooner.lucent.ui.sky.SkyPhase
+import dev.mooner.lucent.ui.header.Mood
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
@@ -82,15 +85,18 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import java.util.Calendar
 import kotlin.math.max
 
 /**
- * 루시아와 나누는 대화(앱의 주 화면). Discord와 같은 루시아, 같은 기억이다(사양 1장).
+ * 앱의 주 화면: 루시아와 나누는 대화와, 그 곁의 자리들(맡은 일 · 메모 · 설정). Discord와 같은 루시아, 같은 기억이다(사양 1장).
  *
- * 화면은 저장소와 허브의 상태를 보이기만 한다. 상황에 따라 바뀌는 곳은 모두 [ChatScene] 하나에서 나온다
- * (docs/design.md 7장): 연결·쓰는 중·진행 안내·승인 대기·쓰던 글·스크롤 위치·시각을 넣으면 머리말의 하늘과 고리와 상태 줄,
- * 입력창 위의 상황 자리, 입력창의 안내 글이 정해진다. 같은 장면이면 다시 그리지 않는다.
+ * - **길**(docs/design.md 6장): 자리는 뜬 바로 오간다. 좁은 화면에서는 아래 가운데의 바, 넓은 화면에서는 왼쪽의 세로 바다.
+ *   데몬에 없는 기능의 자리는 바에 없다. 대화 말고 다른 자리의 화면은 [TabPane]이고 처음 갈 때 넣는다.
+ * - **"지금"**: 끝나지 않은 맡은 일. 좁은 화면에서는 대화 머리말의 단추가 시트([NowSheet])를 열고, 넓은 화면에서는 세로 바의
+ *   맨 위가 오른쪽의 옆 판([WorkPane])을 여닫는다.
+ * - 대화는 저장소와 허브의 상태를 보이기만 한다. 상황에 따라 바뀌는 곳은 모두 [ChatScene] 하나에서 나온다(7장): 연결·쓰는 중·
+ *   진행 안내·승인 대기·맡은 일·스크롤 위치를 넣으면 머리말의 점과 상태 줄, 입력창 위의 상황 자리, 입력창의 안내 글이 정해진다.
+ *   같은 장면이면 다시 그리지 않는다.
  */
 class ChatActivity : AppCompatActivity(), ChatActions {
 
@@ -112,12 +118,9 @@ class ChatActivity : AppCompatActivity(), ChatActions {
     private var pendingSave: FileRef? = null
     private var preview: SheetDialog? = null
     private var pendingCards: List<Row.CardRow> = emptyList()
-    private var lastItemAt: Long? = null
 
-    /** 지금 그려 둔 장면과 하늘. */
+    /** 지금 그려 둔 장면. */
     private var scene: ChatScene? = null
-    private var phase: SkyPhase? = null
-    private var suggestedFor: SkyPhase? = null
     private var imeShown = false
     /** 목록의 끝을 보고 있었다. 입력창 쪽이 커져 목록이 줄어들 때 끝을 놓치지 않게 한다. */
     private var pinnedToEnd = true
@@ -143,6 +146,7 @@ class ChatActivity : AppCompatActivity(), ChatActions {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         applyDebugNight()
+        applyDebugWide()
         enableAppEdgeToEdge()
         super.onCreate(savedInstanceState)
 
@@ -159,12 +163,13 @@ class ChatActivity : AppCompatActivity(), ChatActions {
             runCatching { LucentJson.decodeFromString(FileRef.serializer(), it) }.getOrNull()
         }
 
+        setUpTabs()
         applyInsets()
         setUpList()
         setUpComposer()
         setUpHeader()
-        updateSky(animate = false)
         observe()
+        openTab(savedInstanceState?.getString(KEY_TAB) ?: intent.getStringExtra(EXTRA_TAB), animate = false)
         handleShare(intent)
         debugReplyAsk(intent)
     }
@@ -172,16 +177,21 @@ class ChatActivity : AppCompatActivity(), ChatActions {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         pendingSave?.let { outState.putString(KEY_PENDING_SAVE, LucentJson.encodeToString(FileRef.serializer(), it)) }
+        outState.putString(KEY_TAB, tab.id)
     }
 
-    // 대화 화면이 정말 앞에 있는 동안만 받은 것을 봤다고 알린다(사양 12.6). 그 위에 다른 화면(설정, 넘겨받기, 크게 보기)이
-    // 덮이면 멈춘다. 처음 설정으로 넘어간 경우(binding 전)에도 허브에는 알려도 된다(볼 대화가 없다).
+    // 대화가 정말 앞에 있는 동안만 받은 것을 봤다고 알린다(사양 12.6). 다른 자리(맡은 일, 메모, 설정)에 가 있거나 그 위에
+    // 다른 화면(넘겨받기, 크게 보기)이 덮이면 멈춘다. 처음 설정으로 넘어간 경우(binding 전)에도 허브에는 알려도 된다(볼 대화가 없다).
+    private var resumed = false
+
     override fun onResume() {
         super.onResume()
-        hub.chatShown(true)
+        resumed = true
+        hub.chatShown(tab == Tab.CHAT)
     }
 
     override fun onPause() {
+        resumed = false
         hub.chatShown(false)
         super.onPause()
     }
@@ -189,21 +199,169 @@ class ChatActivity : AppCompatActivity(), ChatActions {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        // 알림이나 공유로 다시 불렸다: 자리를 정해 열지 않았으면 대화로 간다.
+        openTab(intent.getStringExtra(EXTRA_TAB) ?: TAB_CHAT, animate = false)
         handleShare(intent)
         debugReplyAsk(intent)
+    }
+
+    // ------------------------------------------------------------------ 자리
+
+    /** 바로 오가는 자리. [id]는 인텐트와 저장한 상태에 쓰는 이름이다. */
+    private enum class Tab(val id: String, val icon: Int, val label: Int) {
+        CHAT(TAB_CHAT, R.drawable.ic_chat, R.string.tab_chat),
+        WORK(TAB_WORK, R.drawable.ic_tasks, R.string.tab_work),
+        NOTES(TAB_NOTES, R.drawable.ic_note, R.string.tab_notes),
+        SETTINGS(TAB_SETTINGS, R.drawable.ic_settings, R.string.tab_settings),
+    }
+
+    private var tab = Tab.CHAT
+    private lateinit var workTab: WorkTab
+    private lateinit var notesPane: NotesPane
+    private lateinit var settingsPane: SettingsPane
+    private val nowSheet by lazy { NowSheet(this, hub) }
+
+    /** 자리들에 넘겨 주는 지금의 여백(위: 상태 표시줄, 아래: 내비게이션 막대와 바 또는 자판, 옆: 본문을 묶는 좌우). */
+    private var paneTop = 0
+    private var paneBottom = 0
+    private var paneSide = 0
+
+    private fun paneOf(tab: Tab): TabPane? = when (tab) {
+        Tab.CHAT -> null
+        Tab.WORK -> workTab
+        Tab.NOTES -> notesPane
+        Tab.SETTINGS -> settingsPane
+    }
+
+    /** 지금의 데몬에 있는 자리들. 대화와 설정은 늘 있다. 연결이 없어도 마지막으로 안 것을 따른다. */
+    private fun places(): List<Tab> {
+        val welcome = hub.welcome.value
+        return Tab.entries.filter {
+            when (it) {
+                Tab.WORK -> Work.available(welcome)
+                Tab.NOTES -> Notes.available(welcome)
+                Tab.CHAT, Tab.SETTINGS -> true
+            }
+        }
+    }
+
+    /** 다른 자리에 가 있을 때 뒤로 가기는 그 자리가 먼저 받고, 받지 않으면 대화로 돌아온다. */
+    private val leaveTabOnBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            if (paneOf(tab)?.onBack() != true) openTab(TAB_CHAT)
+        }
+    }
+
+    /**
+     * 자리의 화면들은 여기서(화면이 시작되기 전에) 만든다: 권한을 묻는 길은 그 전에만 등록할 수 있다. 만드는 것은 가볍고,
+     * 읽고 그리는 일은 그 자리에 처음 갈 때 한다.
+     */
+    private fun setUpTabs() {
+        workTab = WorkTab(this, hub)
+        notesPane = NotesPane(this, hub)
+        settingsPane = SettingsPane(this, hub)
+        binding.rail.shape = NavBar.Shape.RAIL
+        binding.rail.setLead(R.drawable.ic_pulse, R.string.now_title) { leadPressed() }
+        for (bar in listOf(binding.navBar, binding.rail)) {
+            bar.contentDescription = getString(R.string.nav_places)
+            // 가 있는 자리를 다시 누르면 대화는 끝으로 간다.
+            bar.onSelect = { id, again -> if (!again) openTab(id) else if (tab == Tab.CHAT) scrollToBottom(smooth = true) }
+        }
+        onBackPressedDispatcher.addCallback(this, leaveTabOnBack)
+        showPlaces()
+    }
+
+    /** 바의 칸을 지금의 데몬에 맞춘다. 가 있던 자리가 없어졌으면 대화로 돌아온다. */
+    private fun showPlaces() {
+        val places = places()
+        val items = places.map { NavBar.Item(it.id, it.icon, it.label) }
+        binding.navBar.setItems(items)
+        binding.rail.setItems(items)
+        if (tab !in places) openTab(TAB_CHAT, animate = false) else {
+            binding.navBar.select(tab.id, animate = false)
+            binding.rail.select(tab.id, animate = false)
+        }
+        showDots()
+        // "지금"의 단추와 옆 판도 데몬을 따른다.
+        ViewCompat.requestApplyInsets(binding.root)
+    }
+
+    /**
+     * 자리를 옮긴다. 없는 자리면 대화로 간다. 옮길 때는 제자리에서 옅어졌다 드러난다(옆에서 밀려 들어오지 않는다: 자리는
+     * 나란한 것이지 앞뒤가 아니다).
+     */
+    private fun openTab(id: String?, animate: Boolean = true) {
+        val next = places().firstOrNull { it.id == id } ?: Tab.CHAT
+        binding.navBar.select(next.id, animate)
+        binding.rail.select(next.id, animate)
+        if (next == tab) return
+        val before = tab
+        tab = next
+        if (before == Tab.CHAT) {
+            // 대화를 떠나면 자판과 이모지 판을 내린다.
+            WindowCompat.getInsetsController(window, binding.root).hide(WindowInsetsCompat.Type.ime())
+            if (::emotePanel.isInitialized) showEmotes(false)
+        }
+        paneOf(before)?.onHidden()
+        val entering = viewOf(next)
+        paneOf(next)?.let {
+            it.applyInsets(paneTop, paneBottom, paneSide)
+            it.onShown()
+        }
+        swapTabs(viewOf(before), entering, animate)
+        leaveTabOnBack.isEnabled = next != Tab.CHAT
+        // 대화가 앞에 있을 때만 봤다고 알린다(12.6).
+        if (resumed) hub.chatShown(next == Tab.CHAT)
+        showDots()
+        ViewCompat.requestApplyInsets(binding.root)
+    }
+
+    /** 그 자리의 화면. 대화 말고는 처음 갈 때 넣는다. */
+    private fun viewOf(tab: Tab): View {
+        val view = paneOf(tab)?.view ?: return binding.chatTab
+        if (view.parent == null) {
+            view.isVisible = false
+            binding.tabs.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        }
+        return view
+    }
+
+    private fun swapTabs(leaving: View, entering: View, animate: Boolean) {
+        for (child in binding.tabs.children) {
+            child.animate().cancel()
+            child.alpha = 1f
+            if (child !== leaving && child !== entering) child.isVisible = false
+        }
+        Motion.swap(leaving, entering, animate && binding.tabs.isLaidOut)
+    }
+
+    /** 바의 점: 대화에 내가 정할 것(답을 기다리는 카드)이 있다. 그 자리에 가 있으면 바가 감춘다. */
+    private fun showDots() {
+        val waiting = pendingCards.isNotEmpty()
+        binding.navBar.setDot(TAB_CHAT, waiting)
+        binding.rail.setDot(TAB_CHAT, waiting)
     }
 
     // ------------------------------------------------------------------ 틀
 
     /**
-     * 머리말은 상태 표시줄 아래로, 입력창은 키보드·내비게이션 막대 위로 올린다. 키보드가 올라오면 머리말이 이름 한 줄로 줄고,
-     * 넓은 화면에서는 본문 폭을 묶는다. 목록은 머리말 뒤까지 이어지므로 위 여백을 머리말 높이에 맞춘다.
+     * 머리말은 상태 표시줄 아래로, 입력창은 바(자판이 올라오면 자판) 위로 올린다. 자판이 올라오면 바는 물러나고 머리말이 이름
+     * 한 줄로 준다. 넓은 화면에서는 바가 왼쪽의 세로 바가 되고 본문의 폭을 묶는다. 더 넓으면 "지금" 판을 대화 옆에 펴 둘 수
+     * 있다(폭에 따른 모양은 [FrameShape]). 다른 자리들에는 같은 여백을 넘겨 준다.
      */
     private fun applyInsets() {
         val gutter = resources.getDimensionPixelSize(R.dimen.gutter)
-        val headerStart = resources.getDimensionPixelSize(R.dimen.space_m)
-        val headerEnd = resources.getDimensionPixelSize(R.dimen.space_xs)
+        val headerHeight = resources.getDimensionPixelSize(R.dimen.header_height)
+        val headerCompact = resources.getDimensionPixelSize(R.dimen.header_compact)
         val small = resources.getDimensionPixelSize(R.dimen.space_s)
+        val medium = resources.getDimensionPixelSize(R.dimen.space_m)
+        val wideFrom = resources.getDimensionPixelSize(R.dimen.wide_min_width)
+        val dockFrom = resources.getDimensionPixelSize(R.dimen.side_dock_min_width)
+        val sideWidth = resources.getDimensionPixelSize(R.dimen.side_pane_width) + medium
+        val railWidth = resources.getDimensionPixelSize(R.dimen.rail_item_width) + 2 * resources.getDimensionPixelSize(R.dimen.space_xs) + medium
+        val barMargin = resources.getDimensionPixelSize(R.dimen.bar_margin_bottom)
+        // 바와 그 아래의 틈, 그리고 바 위에 놓이는 것(입력창, 자리의 도구)과의 틈.
+        val barSpace = resources.getDimensionPixelSize(R.dimen.bar_height) + barMargin + small
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
@@ -217,28 +375,143 @@ class ChatActivity : AppCompatActivity(), ChatActions {
                 }
                 renderSoon()
             }
-            val side = sideInset(binding.root.width - bars.left - bars.right, resources)
+            val width = binding.root.width - bars.left - bars.right
+            shape = debugShape(FrameShape.of(width, wideFrom, dockFrom))
+            val wide = shape.rail
+            val sideShown = showSide()
+            // 글을 쓰는 동안(자판이나 이모지 판)에는 바가 물러난다. 넓은 화면에서는 세로 바가 대신한다.
+            val writing = imeShown || (::emotePanel.isInitialized && emotePanel.isShown)
+            val barShown = !wide && !writing
+            val canNow = Work.tasks(hub.welcome.value)
+            binding.rail.isVisible = wide
+            binding.rail.setLeadShown(canNow)
+            binding.rail.showLead(sideShown, nowDot)
+            binding.nowSlot.isVisible = !wide && canNow
+            showBar(barShown)
+
+            val content = width - (if (wide) railWidth else 0) - (if (sideShown) sideWidth else 0)
+            val side = sideInset(content, resources)
+            val bottom = max(ime.bottom, bars.bottom)
+            val below = bottom + if (barShown) barSpace else 0
 
             binding.root.updatePadding(left = bars.left, right = bars.right)
-            binding.headerContent.updatePadding(left = headerStart + side, top = bars.top, right = headerEnd + side)
-            binding.sky.contentTop = bars.top
-            binding.sky.contentSide = side
+            placeHeader(binding.headerContent, bars.top, if (imeShown) headerCompact else headerHeight)
             binding.messages.updatePadding(left = side, right = side)
-            binding.bottomArea.updatePadding(left = gutter + side, right = gutter + side, bottom = max(ime.bottom, bars.bottom) + small)
-            binding.statusRow.isVisible = !imeShown
+            binding.bottomArea.updatePadding(left = gutter + side, right = gutter + side, bottom = below + small)
+            binding.navBar.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = bars.bottom + barMargin }
+            binding.rail.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = bars.top
+                bottomMargin = bars.bottom
+            }
+            binding.sidePanel.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = bars.top + medium
+                bottomMargin = bars.bottom + medium
+            }
+            binding.subtitle.isVisible = !imeShown
             binding.emptyAvatar.isVisible = !imeShown
+
+            paneTop = bars.top
+            paneBottom = below
+            paneSide = side
+            paneOf(tab)?.applyInsets(paneTop, paneBottom, paneSide)
             insets
         }
         // 화면 폭이 바뀌면(회전, 접기) 좌우 묶음을 다시 잰다.
         binding.root.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
             if (right - left != oldRight - oldLeft) ViewCompat.requestApplyInsets(binding.root)
         }
-        // 배치 도중에 다시 배치를 청하면 버려질 수 있으므로 다음 차례로 미룬다.
-        binding.header.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
-            if (bottom - top != oldBottom - oldTop) binding.messages.post { binding.messages.updatePadding(top = bottom - top + small) }
+        // 줄은 목록의 위 여백이 아니라 머리말 아래에서 스러진다.
+        binding.messages.topGap = binding.messages.paddingTop
+    }
+
+    /** 아래의 바를 보이거나 물린다. 물릴 때는 바로 사라진다(올라오는 자판 위에 떠 있지 않게). */
+    private fun showBar(show: Boolean) {
+        val bar = binding.navBar
+        if (bar.isVisible == show) return
+        bar.animate().cancel()
+        bar.alpha = 1f
+        bar.isVisible = show
+        if (show && Motion.enabled(this) && bar.isLaidOut) {
+            bar.alpha = 0f
+            bar.animate().alpha(1f).setDuration(Motion.STANDARD).setInterpolator(Motion.enter).start()
         }
-        // 목록의 위 여백은 머리말 높이에 틈을 더한 것이다. 말풍선은 그 틈이 아니라 머리말의 아랫선에서 스러진다.
-        binding.messages.topGap = small
+    }
+
+    // ------------------------------------------------------------------ "지금"
+
+    /** 화면 폭에 따른 틀의 모양: 아래의 바, 세로 바, 세로 바와 대화 옆에 펴 두는 "지금" 판. */
+    private var shape = FrameShape.BAR
+    private var workPane: WorkPane? = null
+    /** "지금"의 점의 색. 없으면 null이다. */
+    private var nowDot: Int? = null
+
+    /**
+     * 옆 판 "지금"을 지금 상태에 맞춘다: 판을 나란히 둘 만큼 넓은 화면이고, 펴 두었고, 맡은 일을 아는 데몬일 때만 보인다.
+     * 접혀 있는 동안에는 목록을 읽지 않는다. 보이는지를 돌려준다.
+     */
+    private fun showSide(): Boolean {
+        val shown = shape == FrameShape.DOCK && hub.settings.workPaneOpen && Work.tasks(hub.welcome.value)
+        if (binding.sidePanel.isVisible != shown) binding.sidePanel.isVisible = shown
+        if (shown && workPane == null) {
+            workPane = WorkPane(this, hub, binding.sideScroll, binding.sideSections, WorkPane.Part.NOW, WorkPane.Surface.PANE)
+        }
+        workPane?.active = shown
+        return shown
+    }
+
+    /**
+     * 세로 바의 맨 위 "지금"(어느 자리에서나). 판을 나란히 둘 만큼 넓으면 옆 판을 펴고 접는다. 그보다 좁으면(펼친 폴더블)
+     * 대화가 휴대폰보다 좁아지므로 판을 펴 두지 않고 옆에서 들어오는 시트로 잠깐 연다. 펴고 접었는지를 돌려준다.
+     */
+    private fun leadPressed(): Boolean {
+        if (shape != FrameShape.DOCK) {
+            openNow()
+            return false
+        }
+        toggleSide()
+        return true
+    }
+
+    /** 옆 판을 펴고 접는다. 판이 옆에서 펴지고 자리가 그만큼 좁아진다. */
+    private fun toggleSide() {
+        hub.settings.workPaneOpen = !hub.settings.workPaneOpen
+        if (Motion.enabled(this)) {
+            TransitionManager.beginDelayedTransition(binding.root, Motion.reflow().excludeChildren(binding.tabs, true).excludeChildren(binding.sideScroll, true))
+        }
+        showSide()
+        ViewCompat.requestApplyInsets(binding.root)
+    }
+
+    /**
+     * "지금"을 시트로 연다: 좁은 화면(머리말의 단추)에서는 아래에서 올라오고, 세로 바가 선 화면에서는 옆에서 들어온다.
+     * 거기서 맡은 일의 자리로 건너갈 수 있다.
+     */
+    private fun openNow() = nowSheet.show(side = shape.rail) {
+        openTab(TAB_WORK)
+        workTab.show(WorkPane.Part.TASKS)
+    }
+
+    /**
+     * "지금"의 점: 나를 기다리는 일이 있으면 호박색, 도는 일이 있으면 붓꽃색, 없으면 점도 없다. 머리말의 단추와 세로 바의
+     * 맨 위가 같이 따른다.
+     */
+    private fun showWork(summary: TaskSummary?) {
+        val waiting = summary?.waiting ?: 0
+        val running = summary?.running ?: 0
+        nowDot = when {
+            waiting > 0 -> R.color.attn_dot
+            running > 0 -> R.color.accent
+            else -> null
+        }
+        nowDot?.let { Dots.tint(binding.nowBadge, it) }
+        Motion.pop(binding.nowBadge, nowDot != null)
+        binding.now.contentDescription = when {
+            waiting > 0 -> getString(R.string.now_button_waiting, waiting)
+            running > 0 -> getString(R.string.now_button_running, running)
+            else -> getString(R.string.now_button)
+        }
+        binding.rail.showLead(binding.sidePanel.isVisible, nowDot)
+        render()
     }
 
     private fun setUpList() {
@@ -348,6 +621,8 @@ class ChatActivity : AppCompatActivity(), ChatActions {
         composer.setEmotesOpen(show)
         closeEmotesOnBack.isEnabled = show
         renderSoon()
+        // 판이 열려 있는 동안에는 아래의 바가 물러난다.
+        ViewCompat.requestApplyInsets(binding.root)
     }
 
     /**
@@ -373,26 +648,23 @@ class ChatActivity : AppCompatActivity(), ChatActions {
         binding.emptyAvatar.setOnClickListener { onFace() }
         binding.more.setOnClickListener { anchor ->
             PopupMenu(this, anchor).apply {
-                menu.add(0, MENU_REFRESH, 0, R.string.menu_refresh_history)
+                // 줄마다 그 기능의 아이콘을 둔다(플랫폼의 메뉴가 아이콘을 그릴 수 있는 판에서만).
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) setForceShowIcon(true)
+                menu.add(0, MENU_REFRESH, 0, R.string.menu_refresh_history).setIcon(R.drawable.ic_refresh)
                 // 토큰에 범위가 있고 브라우저를 켠 데몬일 때만 보인다(6.7).
-                if (Handover.available(hub.welcome.value)) menu.add(0, MENU_HANDOVER, 1, R.string.menu_handover)
-                menu.add(0, MENU_SETTINGS, 2, R.string.menu_settings)
+                if (Handover.available(hub.welcome.value)) menu.add(0, MENU_HANDOVER, 1, R.string.menu_handover).setIcon(R.drawable.ic_screen)
                 setOnMenuItemClickListener {
                     when (it.itemId) {
                         MENU_REFRESH -> refreshHistory()
                         MENU_HANDOVER -> startActivity(Intent(this@ChatActivity, HandoverActivity::class.java))
-                        MENU_SETTINGS -> startActivity(Intent(this@ChatActivity, SettingsActivity::class.java))
                     }
                     true
                 }
                 show()
             }
         }
+        binding.now.setOnClickListener { openNow() }
         binding.authAction.setOnClickListener { openSetup() }
-        binding.sky.onBandChanged = { applyBand() }
-        binding.glow.background = glow
-        binding.sky.onLookChanged = ::paintGlow
-        applyBand()
     }
 
     // ------------------------------------------------------------------ 관찰
@@ -402,12 +674,14 @@ class ChatActivity : AppCompatActivity(), ChatActions {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    combine(hub.store.items, hub.typing, hub.pressing, hub.welcome, hub.activity) { items, typing, pressing, welcome, activity ->
-                        lastItemAt = items.lastOrNull()?.at
+                    // 루시아가 지금 하는 중인가: 쓰는 중, 일하는 중, 그 일이 시작된 때.
+                    val busy = combine(hub.typing, hub.activity, hub.busySince) { typing, activity, since -> Triple(typing, activity != null, since) }
+                    combine(hub.store.items, busy, hub.pressing, hub.welcome) { items, (typing, working, since), pressing, welcome ->
                         buildRows(
                             items, typing, pressing.keys, Format.zone(), welcome?.conversation,
-                            working = activity != null,
+                            working = working,
                             forms = welcome?.capabilities?.forms == true,
+                            busySince = since,
                         )
                     }.collect(::showRows)
                 }
@@ -419,8 +693,11 @@ class ChatActivity : AppCompatActivity(), ChatActions {
                         val available = welcome?.expressions != null
                         composer.setEmotesAvailable(available)
                         if (!available) showEmotes(false)
+                        // 자리와 "지금"은 그 기능을 아는 데몬일 때만 있다(12.7, 12.9).
+                        showPlaces()
                     }
                 }
+                launch { hub.work.collect(::showWork) }
                 // 목록이 바뀌거나 그림이 도착하면, 이미 그려 둔 글과 스티커를 다시 그린다.
                 launch { hub.expressions.revision.drop(1).debounce(EXPRESSIONS_SETTLE_MS).collect { onExpressionsChanged() } }
                 launch { hub.notices.collect { Peeks.show(this@ChatActivity, it) } }
@@ -429,10 +706,9 @@ class ChatActivity : AppCompatActivity(), ChatActions {
                 launch { hub.profile.face.collect(::showFace) }
                 // 사용자가 관리 페이지에서 정한 보이는 이름(결정 0064). 없으면 앱의 기본 이름이다.
                 launch { hub.profile.name.collect { showName() } }
-                // 시각이 정하는 것: 하늘의 장면, 다시 연결까지 남은 시간, "한동안 조용했다"는 판단.
+                // 시각이 정하는 것: 다시 연결까지 남은 시간.
                 launch {
                     while (isActive) {
-                        updateSky(animate = true)
                         render()
                         (scene?.slot as? ChatScene.Slot.Reconnect)?.let(::showReconnect)
                         delay(TICK_MS)
@@ -444,13 +720,14 @@ class ChatActivity : AppCompatActivity(), ChatActions {
 
     private fun showRows(rows: List<Row>) {
         pendingCards = rows.filterIsInstance<Row.CardRow>().filter { it.item.card?.isPending == true }
+        showDots()
 
         // 끝을 보던 중이면(끝으로 가는 도중이거나, 방금 실린 그림이 끝을 밀어냈어도) 새 말을 따라간다.
         val atBottom = pinnedToEnd || isNearBottom()
         // 보던 자리는 위에 줄이 실제로 붙은 때에만 되돌린다. 기다리는 사이 다른 까닭(입력 중 표시 등)으로 목록이 바뀐
         // 것에 써 버리면, 정작 오래된 줄이 붙을 때 화면이 밀린다.
         val savedAnchor = anchor?.takeIf { a -> rows.indexOfFirst { it.key == a.key } > a.index }
-        val newestKey = rows.lastOrNull { it !is Row.Typing }?.key
+        val newestKey = rows.lastOrNull { it !is Row.Working }?.key
         val grew = newestKey != lastKey && lastKey != null
         lastKey = newestKey
         // 끝을 보고 있을 때 온 새 말은 살짝 떠오르며 들어온다.
@@ -539,14 +816,11 @@ class ChatActivity : AppCompatActivity(), ChatActions {
                 activity = hub.activity.value?.let(Plain::text)?.let { text ->
                     ExpressionText.without(text) { hub.expressions.current.value.emoji(it) != null }
                 },
+                tasksRunning = hub.work.value?.running ?: 0,
                 pendingCount = pendingCards.size,
                 pendingTitle = Plain.text(card?.title?.ifBlank { card.headline }.orEmpty()),
                 pendingOnScreen = first != null && isOnScreen(first.key),
-                hasDraft = composer.hasDraft,
                 atBottom = isNearBottom(),
-                keyboard = imeShown || emotePanel.isShown,
-                lastItemAt = lastItemAt,
-                now = System.currentTimeMillis(),
                 farFromEnd = isFarFromEnd(),
                 unseen = unseen,
             ),
@@ -558,7 +832,6 @@ class ChatActivity : AppCompatActivity(), ChatActions {
 
         if (next.mood != previous?.mood) showMood(next.mood)
         if (next.status != previous?.status) showStatus(next.status)
-        if (next.header != previous?.header) showHeader(next.header, animate = previous != null)
         if (next.slot != previous?.slot) showSlot(next.slot, previous?.slot)
         if (next.blockedCode != previous?.blockedCode) showBlocked(next.blockedCode)
         if (next.jump != previous?.jump) showJump(next.jump)
@@ -566,83 +839,8 @@ class ChatActivity : AppCompatActivity(), ChatActions {
         showEmpty(empty, next.canSend)
     }
 
-    /** 하늘의 장면은 지금 시각이, 달은 오늘의 위상이 정한다. */
-    private fun updateSky(animate: Boolean) {
-        val now = Calendar.getInstance()
-        val minute = debugMinute() ?: (now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE))
-        val next = SkyPhase.at(minute)
-        binding.sky.moonPhase = debugMoon() ?: Moon.phase(now.timeInMillis)
-        if (next == phase) return
-        phase = next
-        binding.sky.show(next, scene?.mood ?: Mood.CONNECTING, animate)
-        applyBand()
-        // 권하는 말과 인사는 시간대를 따른다.
-        if (scene?.slot == ChatScene.Slot.Suggest) fillSuggestions(next)
-        if (scene?.header == ChatScene.Header.GREETING) binding.greeting.setText(greetingNow())
-    }
-
-    /**
-     * 조용하다 돌아왔으면 머리말이 커지며 시간대 인사를 건네고, 대화가 시작되면 이름 한 줄로 돌아간다.
-     * 머리말이 커지면 달도 더 많이 드러난다.
-     */
-    private fun showHeader(header: ChatScene.Header, animate: Boolean) {
-        val greet = header == ChatScene.Header.GREETING
-        if (greet) binding.greeting.setText(greetingNow())
-        if (binding.greeting.isVisible == greet) return
-        if (animate && Motion.enabled(this) && binding.header.isLaidOut) {
-            val change = TransitionSet()
-                .setOrdering(TransitionSet.ORDERING_TOGETHER)
-                .addTransition(ChangeBounds())
-                .addTransition(Fade())
-                .setDuration(HEADER_MS)
-            TransitionManager.beginDelayedTransition(binding.header, change)
-        }
-        binding.greeting.isVisible = greet
-    }
-
-    private fun greetingNow(): Int {
-        val hour = debugMinute()?.div(MINUTES_PER_HOUR) ?: Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        return when (hour) {
-            in 5..10 -> R.string.empty_morning
-            in 11..16 -> R.string.empty_day
-            in 17..21 -> R.string.empty_evening
-            else -> R.string.empty_night
-        }
-    }
-
-    private val glow = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.TRANSPARENT, Color.TRANSPARENT))
-
-    /**
-     * 머리말의 하늘빛을 그 아래 종이에 옅게 번지게 한다. 대화를 내려 읽는 동안에도 지금이 어느 때인지 느껴지게 하려는 것이다.
-     * 어두운 띠의 빛은 밝은 종이 위에서 조금만 비쳐도 짙으므로 더 옅게 둔다.
-     */
-    private fun paintGlow(bottom: Int) {
-        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-        val strength = when {
-            night -> GLOW_NIGHT_THEME
-            binding.sky.isBandDark -> GLOW_DARK_BAND
-            else -> GLOW_LIGHT_BAND
-        }
-        val tint = ColorUtils.setAlphaComponent(bottom, (255 * strength).toInt())
-        glow.colors = intArrayOf(tint, ColorUtils.setAlphaComponent(bottom, 0))
-    }
-
-    private fun showMood(mood: Mood) {
-        binding.sky.show(phase ?: SkyPhase.NIGHT, mood)
-        applyBand()
-    }
-
-    /** 머리말의 글자와 상태 표시줄 아이콘은 테마가 아니라 지금 띠의 밝기를 따른다. */
-    private fun applyBand() {
-        val dark = binding.sky.isBandDark
-        binding.title.setTextColor(getColor(if (dark) R.color.band_white else R.color.band_ink))
-        binding.subtitle.setTextColor(getColor(if (dark) R.color.band_white_muted else R.color.band_ink_muted))
-        binding.greeting.setTextColor(getColor(if (dark) R.color.band_white else R.color.band_ink))
-        ImageViewCompat.setImageTintList(binding.more, ColorStateList.valueOf(getColor(if (dark) R.color.band_white else R.color.band_ink)))
-        WindowCompat.getInsetsController(window, binding.root).isAppearanceLightStatusBars = !dark
-        binding.avatar.show(scene?.mood ?: Mood.CONNECTING, dark)
-        scene?.status?.let(::tintStatus)
-    }
+    /** 기색은 얼굴 곁의 점이 말한다. */
+    private fun showMood(mood: Mood) = binding.avatar.show(mood)
 
     private fun showStatus(status: ChatScene.Status) {
         val text = when (status) {
@@ -651,33 +849,20 @@ class ChatActivity : AppCompatActivity(), ChatActions {
             is ChatScene.Status.Working -> status.note
             ChatScene.Status.Typing -> getString(R.string.status_typing)
             is ChatScene.Status.Pending -> getString(R.string.status_pending, status.count)
+            is ChatScene.Status.Tasks -> getString(R.string.status_tasks, status.running)
             ChatScene.Status.Connecting -> getString(R.string.status_connecting)
             is ChatScene.Status.Offline -> getString(R.string.status_offline)
             is ChatScene.Status.Throttled -> getString(R.string.status_throttled)
             is ChatScene.Status.Blocked -> getString(R.string.status_blocked)
         }
-        val busy = status is ChatScene.Status.Working || status == ChatScene.Status.Typing
-        binding.statusIcon.setImageResource(if (busy) R.drawable.ic_sparkle_small else R.drawable.bg_status_dot)
-        tintStatus(status)
+        // 글은 늘 옅은 잉크다. 무슨 상태인지는 얼굴 곁의 점의 색과 이 글이 함께 말한다.
         if (binding.subtitle.text.toString() == text) return
         binding.subtitle.text = text
-        if (Motion.enabled(this) && binding.statusRow.isLaidOut) {
-            binding.statusRow.animate().cancel()
-            binding.statusRow.alpha = 0f
-            binding.statusRow.animate().alpha(1f).setDuration(FADE_MS).start()
+        if (Motion.enabled(this) && binding.subtitle.isLaidOut) {
+            binding.subtitle.animate().cancel()
+            binding.subtitle.alpha = 0f
+            binding.subtitle.animate().alpha(1f).setDuration(Motion.STANDARD).start()
         }
-    }
-
-    private fun tintStatus(status: ChatScene.Status) {
-        val dark = binding.sky.isBandDark
-        val color = when (status) {
-            is ChatScene.Status.Online, is ChatScene.Status.Working, ChatScene.Status.Typing ->
-                if (dark) R.color.band_sky_on_dark else R.color.band_sky_on_light
-            is ChatScene.Status.Pending -> if (dark) R.color.band_gold_on_dark else R.color.band_gold_on_light
-            is ChatScene.Status.Blocked -> if (dark) R.color.band_error_on_dark else R.color.band_error_on_light
-            else -> if (dark) R.color.band_white_muted else R.color.band_ink_muted
-        }
-        ImageViewCompat.setImageTintList(binding.statusIcon, ColorStateList.valueOf(getColor(color)))
     }
 
     // ------------------------------------------------------------------ 상황 자리
@@ -687,12 +872,11 @@ class ChatActivity : AppCompatActivity(), ChatActions {
         // 같은 종류 안에서 글만 바뀌는 경우(남은 시간, 건수)는 움직이지 않는다.
         val sameKind = previous != null && previous::class == slot::class
         if (!sameKind && Motion.enabled(this) && binding.bottomArea.isLaidOut)
-            TransitionManager.beginDelayedTransition(binding.bottomArea, AutoTransition().setDuration(SLOT_MS))
+            TransitionManager.beginDelayedTransition(binding.bottomArea, Motion.reflow())
 
         binding.slot.isVisible = slot != ChatScene.Slot.None
         binding.linkBar.isVisible = slot is ChatScene.Slot.Reconnect
         binding.dock.isVisible = slot is ChatScene.Slot.Approval
-        binding.suggestScroll.isVisible = slot == ChatScene.Slot.Suggest
         when (slot) {
             is ChatScene.Slot.Reconnect -> showReconnect(slot)
             is ChatScene.Slot.Approval -> {
@@ -700,7 +884,6 @@ class ChatActivity : AppCompatActivity(), ChatActions {
                 binding.dockSub.text = slot.title
                 binding.dockSub.isVisible = slot.title.isNotBlank()
             }
-            ChatScene.Slot.Suggest -> fillSuggestions(phase ?: SkyPhase.DAY)
             ChatScene.Slot.None -> Unit
         }
     }
@@ -714,36 +897,11 @@ class ChatActivity : AppCompatActivity(), ChatActions {
         }
     }
 
-    /** 시간대에 맞춰 권하는 말. 누르면 입력창에 담기고(바로 보내지 않는다) 키보드가 올라온다. */
-    private fun fillSuggestions(phase: SkyPhase) {
-        if (suggestedFor == phase && binding.suggestions.isNotEmpty()) return
-        suggestedFor = phase
-        val texts = resources.getStringArray(
-            when (phase) {
-                SkyPhase.DAWN -> R.array.suggest_dawn
-                SkyPhase.DAY -> R.array.suggest_day
-                SkyPhase.DUSK -> R.array.suggest_dusk
-                SkyPhase.NIGHT -> R.array.suggest_night
-            },
-        )
-        binding.suggestions.removeAllViews()
-        binding.suggestScroll.scrollTo(0, 0)
-        for (text in texts) {
-            val chip = layoutInflater.inflate(R.layout.item_suggestion, binding.suggestions, false) as TextView
-            chip.text = text
-            chip.setOnClickListener {
-                composer.setText(text)
-                composer.focus()
-            }
-            binding.suggestions.addView(chip)
-        }
-    }
-
     /**
      * 목록의 끝으로 가는 단추. 끝에서 멀리 올라와 있으면 화살표만, 그사이 새 말이 왔으면 "새 메시지"라고 적힌다.
      */
     private fun showJump(jump: ChatScene.Jump) {
-        binding.jump.isVisible = jump != ChatScene.Jump.NONE
+        Motion.pop(binding.jump, jump != ChatScene.Jump.NONE)
         if (jump == ChatScene.Jump.NONE) return
         val labelled = jump == ChatScene.Jump.NEW
         binding.jump.text = if (labelled) getString(R.string.chat_jump_latest) else ""
@@ -788,8 +946,7 @@ class ChatActivity : AppCompatActivity(), ChatActions {
         val position = adapter.currentList.indexOfFirst { it.key == key }
         if (position < 0) return false
         val view = lm.findViewByPosition(position) ?: return false
-        // 목록은 머리말 뒤까지 이어지므로, 머리말에 가린 부분은 보이는 것이 아니다.
-        return view.top >= binding.messages.paddingTop - view.paddingTop && view.bottom <= binding.messages.height
+        return view.top >= -view.paddingTop && view.bottom <= binding.messages.height
     }
 
     private fun showPending() {
@@ -801,10 +958,6 @@ class ChatActivity : AppCompatActivity(), ChatActions {
     private fun openSetup() {
         startActivity(Intent(this, SetupActivity::class.java).putExtra(SetupActivity.EXTRA_EDIT, true))
     }
-
-    /** 개발 빌드에서만: 하늘의 시각과 달의 위상을 인텐트로 정해 볼 수 있다(`--ei sky_minute 1290`, `--ef moon 0.2`). */
-    private fun debugMinute(): Int? =
-        if (BuildConfig.DEBUG && intent.hasExtra(EXTRA_SKY_MINUTE)) intent.getIntExtra(EXTRA_SKY_MINUTE, 0) else null
 
     /**
      * 개발 빌드에서만: 어두운·밝은 테마를 이 앱 안에서만 강제한다(`--ez night true`). 기기의 테마 설정은 건드리지 않는다.
@@ -819,6 +972,22 @@ class ChatActivity : AppCompatActivity(), ChatActions {
     }
 
     /**
+     * 개발 빌드에서만: 이 화면만 가로로 돌려 넓은 화면의 배치(왼쪽의 세로 바와 오른쪽의 옆 판)를 본다(`--ez wide true`).
+     * 기기의 회전 설정은 건드리지 않고, 화면을 떠나면 되돌아간다.
+     */
+    private fun applyDebugWide() {
+        if (!BuildConfig.DEBUG || !intent.getBooleanExtra(EXTRA_WIDE, false)) return
+        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+    }
+
+    /**
+     * 개발 빌드에서만: 판을 나란히 둘 만큼 넓은 화면을 펼친 폴더블의 폭처럼 다룬다(`--ez fold true`. `--ez wide true`와 함께 준다).
+     * 세로 바는 서고 "지금"은 옆에서 들어오는 시트로 열린다.
+     */
+    private fun debugShape(shape: FrameShape): FrameShape =
+        if (BuildConfig.DEBUG && shape == FrameShape.DOCK && intent.getBooleanExtra(EXTRA_FOLD, false)) FrameShape.RAIL else shape
+
+    /**
      * 개발 빌드에서만: 답장 물음 시트를 띄워 본다(`--es dev_reply_ask "보낼 글"`). 알림 접근 없이 시트의 모양과 답을 볼 때 쓴다.
      * 답은 로그로만 남고 아무것도 보내지 않는다.
      */
@@ -828,9 +997,6 @@ class ChatActivity : AppCompatActivity(), ChatActions {
         intent.removeExtra(EXTRA_DEV_REPLY_ASK)
         hub.debugAskReply(ReplyAsk("카카오톡", "민수", text))
     }
-
-    private fun debugMoon(): Float? =
-        if (BuildConfig.DEBUG && intent.hasExtra(EXTRA_MOON)) intent.getFloatExtra(EXTRA_MOON, 0.5f) else null
 
     // ------------------------------------------------------------------ 스크롤
 
@@ -864,7 +1030,7 @@ class ChatActivity : AppCompatActivity(), ChatActions {
         val lm = binding.messages.layoutManager as LinearLayoutManager
         val first = lm.findFirstVisibleItemPosition()
         val row = adapter.currentList.getOrNull(first) ?: return
-        // scrollToPositionWithOffset의 오프셋은 위 여백(머리말 높이) 뒤부터 잰다.
+        // scrollToPositionWithOffset의 오프셋은 위 여백 뒤부터 잰다.
         val top = (lm.findViewByPosition(first)?.top ?: binding.messages.paddingTop) - binding.messages.paddingTop
         loadingOlder = true
         lifecycleScope.launch {
@@ -965,15 +1131,22 @@ class ChatActivity : AppCompatActivity(), ChatActions {
             menu.add(0, MENU_SELECT, 1, R.string.message_select)
             setOnMenuItemClickListener {
                 when (it.itemId) {
-                    MENU_COPY -> copy(item.body)
-                    MENU_SELECT -> TextSheet.show(this@ChatActivity, getString(R.string.message_select)) { view ->
-                        // 대화에 보이던 모양 그대로 펼친다. 고른 글은 글자로 복사된다(이모지는 `:이름:`).
-                        if (mine) view.text = emojiSpans.plain(item.body) else markdown.render(view, item.body)
-                    }
+                    MENU_COPY -> onCopy(item)
+                    MENU_SELECT -> onSelect(item)
                 }
                 true
             }
             show()
+        }
+    }
+
+    override fun onCopy(item: StoredItem) = copy(item.body)
+
+    /** 말을 시트에 펼쳐 일부만 고를 수 있게 한다. 대화에 보이던 모양 그대로이고, 고른 글은 글자로 복사된다(이모지는 `:이름:`). */
+    override fun onSelect(item: StoredItem) {
+        val mine = item.sender == dev.mooner.lucent.data.Sender.USER
+        TextSheet.show(this, getString(R.string.message_select)) { view ->
+            if (mine) view.text = emojiSpans.plain(item.body) else markdown.render(view, item.body)
         }
     }
 
@@ -1021,30 +1194,30 @@ class ChatActivity : AppCompatActivity(), ChatActions {
         notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
-    private companion object {
-        const val MAX_PICK = 10
-        const val LOAD_OLDER_AT = 3
-        const val NEAR_END_PART = 4
-        const val MENU_REFRESH = 1
-        const val MENU_SETTINGS = 2
-        const val MENU_HANDOVER = 3
-        const val MENU_COPY = 3
-        const val MENU_SELECT = 4
-        const val TICK_MS = 1_000L
+    companion object {
+        /** 열 자리(인텐트의 글 값): [TAB_CHAT], [TAB_WORK], [TAB_NOTES], [TAB_SETTINGS]. 없거나 그 자리가 없으면 대화다. */
+        const val EXTRA_TAB = "tab"
+        const val TAB_CHAT = "chat"
+        const val TAB_WORK = "work"
+        const val TAB_NOTES = "notes"
+        const val TAB_SETTINGS = "settings"
+
+        private const val MAX_PICK = 10
+        private const val LOAD_OLDER_AT = 3
+        private const val NEAR_END_PART = 4
+        private const val MENU_REFRESH = 1
+        private const val MENU_HANDOVER = 3
+        private const val MENU_COPY = 3
+        private const val MENU_SELECT = 4
+        private const val TICK_MS = 1_000L
         /** 그림이 잇달아 도착할 때 한 번만 다시 그리도록 모으는 시간. */
-        const val EXPRESSIONS_SETTLE_MS = 150L
-        const val FADE_MS = 180L
-        const val SLOT_MS = 160L
-        const val SECONDS_PER_MINUTE = 60
-        const val MINUTES_PER_HOUR = 60
-        const val EXTRA_SKY_MINUTE = "sky_minute"
-        const val EXTRA_MOON = "moon"
-        const val EXTRA_NIGHT = "night"
-        const val EXTRA_DEV_REPLY_ASK = "dev_reply_ask"
-        const val HEADER_MS = 240L
-        const val GLOW_LIGHT_BAND = 0.6f
-        const val GLOW_DARK_BAND = 0.13f
-        const val GLOW_NIGHT_THEME = 0.55f
-        const val KEY_PENDING_SAVE = "pending_save"
+        private const val EXPRESSIONS_SETTLE_MS = 150L
+        private const val SECONDS_PER_MINUTE = 60
+        private const val EXTRA_NIGHT = "night"
+        private const val EXTRA_WIDE = "wide"
+        private const val EXTRA_FOLD = "fold"
+        private const val EXTRA_DEV_REPLY_ASK = "dev_reply_ask"
+        private const val KEY_PENDING_SAVE = "pending_save"
+        private const val KEY_TAB = "tab"
     }
 }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "지금"의 한 줄 요약: 묶음들 위에 놓이는 조용한 글(견본의 `.sum`). 맡은 일이 없으면 그 말만 남는다. -->
+<TextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Text.BodyS"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="@dimen/gutter"
+    android:paddingHorizontal="@dimen/space_xs"
+    android:textColor="@color/text_2"
+    tools:text="두 가지를 하고 있고, 한 가지는 답을 기다려요."/>

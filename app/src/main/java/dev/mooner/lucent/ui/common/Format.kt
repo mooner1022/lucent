@@ -36,6 +36,12 @@ object Format {
         }
     }
 
+    /** 서버가 준 때(RFC 3339)를 기기의 시각(ms)으로. 읽을 수 없으면 null이다. */
+    fun at(iso: String): Long? = runCatching { java.time.OffsetDateTime.parse(iso).toInstant().toEpochMilli() }.getOrNull()
+
+    /** 서버가 준 때를 [ago]처럼 짧게. 읽을 수 없으면 null이다. */
+    fun agoOf(iso: String, now: Long = System.currentTimeMillis()): String? = at(iso)?.let { ago(it, now) }
+
     fun size(context: Context, bytes: Long): String = Formatter.formatShortFileSize(context, bytes)
 
     fun kind(context: Context, file: FileRef): String = context.getString(
@@ -56,6 +62,16 @@ object Format {
             else -> kind(context, file)
         }
         return context.getString(R.string.file_meta, size(context, file.size), second)
+    }
+
+    /** 지난 시간을 짧게: 12초, 1분 13초, 1시간 2분. "지금 하는 중" 줄에 쓴다. */
+    fun elapsed(seconds: Long): String {
+        val s = seconds.coerceAtLeast(0)
+        return when {
+            s < 60 -> "${s}초"
+            s < 3600 -> "${s / 60}분 ${s % 60}초"
+            else -> "${s / 3600}시간 ${s % 3600 / 60}분"
+        }
     }
 
     /** 몇 초 뒤 다시 시도한다는 안내용. */

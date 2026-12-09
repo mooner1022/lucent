@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  움직임의 길이(ms). 코드는 `ui/common/Motion`의 QUICK·STANDARD를 쓰고, XML로 적는 전환(`res/anim`)은 이 값을 쓴다.
+  둘은 같은 값이어야 한다(`MotionTest`가 본다). docs/design.md의 움직임 장.
+-->
+<resources>
+    <integer name="motion_quick">120</integer>
+    <integer name="motion_base">220</integer>
+</resources>

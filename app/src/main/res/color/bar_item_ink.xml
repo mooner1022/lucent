@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 갈래 바의 칸과 "지금": 고른 칸은 잉크. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/text_1" android:state_selected="true"/>
+    <item android:color="@color/text_2"/>
+</selector>

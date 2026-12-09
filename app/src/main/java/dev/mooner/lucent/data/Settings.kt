@@ -146,6 +146,11 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean(HANDOVER_OPEN, false)
         set(value) = prefs.edit { putBoolean(HANDOVER_OPEN, value) }
 
+    /** 넓은 화면에서 대화 옆의 맡은 일 판을 펴 두었다. 좁은 화면에서는 쓰지 않는다. */
+    var workPaneOpen: Boolean
+        get() = prefs.getBoolean(WORK_PANE_OPEN, true)
+        set(value) = prefs.edit { putBoolean(WORK_PANE_OPEN, value) }
+
     /** 마지막 `welcome`. 연결이 없을 때 설정 화면이 보여 주는 값이다. */
     var lastWelcome: Welcome?
         get() = prefs.getString(WELCOME, null)?.let { runCatching { LucentJson.decodeFromString(Welcome.serializer(), it) }.getOrNull() }
@@ -219,6 +224,7 @@ class AppSettings(context: Context) {
         const val REPLY_CONFIRM = "tool_reply_confirm"
         const val TOOL_USED = "tool_used_"
         const val HANDOVER_OPEN = "handover_open"
+        const val WORK_PANE_OPEN = "work_pane_open"
         const val FB_PROJECT = "firebase_project_id"
         const val FB_APP = "firebase_app_id"
         const val FB_KEY = "firebase_api_key"

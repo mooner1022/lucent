@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  "지금": 끝나지 않은 맡은 일만 모아 보이는 시트. 좁은 화면에서는 아래에서 올라오고(SheetDialog), 세로 바는 서지만 판을
+  나란히 둘 수 없는 폭에서는 옆에서 들어온다(SideSheet. 손잡이가 없고 면은 SideSheet가 그린다). 더 넓으면 같은 목록이 대화 옆의
+  판에 놓인다.
+  손잡이 → 제목과 닫기 → 한 줄 요약과 상태별 묶음(WorkPane이 채운다) → 맡은 일 자리로 가는 단추.
+  목록이 길면 목록만 구르고 단추는 늘 아래에 있다. 포함은 두 겹이다: 시트 → 묶음 → 줄.
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/space_m"
+    android:paddingBottom="@dimen/space_xl">
+
+    <View
+        android:id="@+id/handle"
+        android:layout_width="@dimen/sheet_handle_width"
+        android:layout_height="@dimen/sheet_handle_height"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/bg_sheet_handle"
+        android:importantForAccessibility="no"/>
+
+    <!-- 제목은 요약과 묶음 이름의 시작(gutter + space_xs)에 맞춘다. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/gutter"
+        android:paddingEnd="@dimen/space_s">
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/Text.Title2"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:maxLines="1"
+            android:paddingStart="@dimen/space_xs"
+            android:paddingEnd="@dimen/space_none"
+            android:text="@string/now_title"/>
+
+        <ImageButton
+            android:id="@+id/close"
+            style="@style/IconButton"
+            android:contentDescription="@string/sheet_close"
+            android:src="@drawable/ic_close"
+            app:tint="@color/text_2"/>
+    </LinearLayout>
+
+    <!-- 시트 안에서 구른다: 시트를 끌어내리는 손짓과 다투지 않게 겹친 스크롤에 낀다. -->
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:nestedScrollingEnabled="true"
+        android:overScrollMode="never"
+        android:scrollbars="none"
+        tools:ignore="InefficientWeight">
+
+        <LinearLayout
+            android:id="@+id/sections"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"/>
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/all"
+        style="@style/Btn.Secondary"
+        android:layout_width="match_parent"
+        android:layout_marginHorizontal="@dimen/gutter"
+        android:layout_marginTop="@dimen/space_l"
+        android:text="@string/now_all"/>
+</LinearLayout>

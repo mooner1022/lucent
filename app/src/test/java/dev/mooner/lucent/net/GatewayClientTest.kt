@@ -295,7 +295,7 @@ class GatewayClientTest {
         server.enqueue(script { ws ->
             ws.send(welcome)
             ws.send("""{"type":"sent","seq":6,"body":"내일 일정 알려 줘","conversation":"app:cl-2","from":{"client":"cl-2","name":"데스크톱"}}""")
-            ws.send("""{"type":"notes","rev":4}""") // 번호 없는 모르는 type은 버린다
+            ws.send("""{"type":"later_thing","rev":4}""") // 번호 없는 모르는 type은 버린다
             ws.send("""{"type":"future_thing","seq":7}""")
             ws.send("""{"type":"seen","seq":7}""")
             ws.send("""{"type":"alert","seq":6}""")

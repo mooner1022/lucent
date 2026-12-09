@@ -29,7 +29,7 @@ import dev.mooner.lucent.protocol.HandoverTab
 import dev.mooner.lucent.ui.common.Plain
 import dev.mooner.lucent.ui.common.enableAppEdgeToEdge
 import dev.mooner.lucent.ui.common.sideInset
-import dev.mooner.lucent.ui.sky.PageSky
+import dev.mooner.lucent.ui.common.placeHeader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -55,7 +55,6 @@ import kotlin.math.max
 class HandoverActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityHandoverBinding
-    private lateinit var sky: PageSky
     private val hub by lazy { LucentHub.get(this) }
 
     private var session: Job? = null
@@ -73,8 +72,6 @@ class HandoverActivity : AppCompatActivity() {
         binding = ActivityHandoverBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applyInsets()
-        sky = PageSky(this, binding.pageHeader)
-        sky.refresh(animate = false)
 
         binding.pageHeader.pageTitle.setText(R.string.handover_title)
         binding.pageHeader.back.setOnClickListener { finish() }
@@ -96,7 +93,6 @@ class HandoverActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        sky.refresh()
         begin()
     }
 
@@ -112,8 +108,7 @@ class HandoverActivity : AppCompatActivity() {
 
     private fun applyInsets() {
         val content = binding.pageHeader.headerContent
-        val headerStart = content.paddingStart
-        val headerEnd = content.paddingEnd
+        val headerHeight = resources.getDimensionPixelSize(R.dimen.header_page)
         val gutter = resources.getDimensionPixelSize(R.dimen.gutter)
         val below = resources.getDimensionPixelSize(R.dimen.space_s)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
@@ -121,9 +116,7 @@ class HandoverActivity : AppCompatActivity() {
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             val side = sideInset(root.width - bars.left - bars.right, resources)
             root.updatePadding(left = bars.left, right = bars.right)
-            content.updatePadding(left = headerStart + side, top = bars.top, right = headerEnd + side)
-            binding.pageHeader.sky.contentTop = bars.top
-            binding.pageHeader.sky.contentSide = side
+            placeHeader(content, bars.top, headerHeight)
             binding.controls.updatePadding(left = gutter + side, right = gutter + side, bottom = below + max(ime.bottom, bars.bottom))
             insets
         }

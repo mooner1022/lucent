@@ -1,32 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  글자 스케일. 화면의 글은 아래 일곱 가지 중 하나다(크기·굵기·색이 한 벌씩 묶여 있다).
-    Hero     24 bold    빈 화면의 인사, 연결 화면의 첫 줄    ← 가장 크다
-    Title    18 bold    화면 제목, 카드 제목
-    Section  16 bold    섹션 제목
-    Body     15 regular 대화 글, 입력 글
-    BodyS    14 regular 카드 값, 설정 값
-    Label    13 medium  보조 설명, 상황 자리의 글
-    Caption  12 regular 시각, 출처, 크기 같은 곁가지 정보 ← 가장 작고 가장 옅다
-  여기에 고정폭 한 가지가 더 있다: Code 13(파일 미리보기의 글 파일. 대화의 코드 블록과 같은 글꼴·크기).
+  글자 스케일(디자인 언어 "맑음"). 화면의 글은 아래 가운데 하나다(크기·줄 높이·굵기·색이 한 벌씩 묶여 있다).
+    Display  28/36 bold    자리의 큰 제목, 처음 연결 화면의 첫 줄        ← 가장 크다
+    Title2   22/30 bold    시트의 제목("Title")
+    Title    17/24 bold    머리말의 제목, 카드 제목, 묻는 글의 제목("Headline")
+    Body     16/26 regular 대화 글, 입력 글
+    BodyS    15/22 regular 요약, 카드 값, 시트의 설명("Callout")
+    Label    13/18 medium  보조 설명, 칸의 이름, 상태 줄 (text_2)
+    Caption  12/16 regular 시각, 출처, 크기 같은 곁가지 정보 (text_3)  ← 가장 작고 가장 옅다
+  여기에 고정폭 한 가지가 더 있다: Code 13.5/20(파일 미리보기의 글 파일. 대화의 코드 블록과 같은 글꼴·크기).
+  Section(16 bold)은 줄의 제목에 쓰는 곁가지다(맡은 일의 줄, 얼굴 자리의 글자).
+
+  줄 높이는 lineSpacingExtra로 맞춘다(minSdk 26에는 lineHeight가 없다). 더하는 값은 "줄 높이 − 글꼴의 제 높이"이고,
+  Wanted Sans의 제 높이는 글자 크기의 1.19배, JetBrains Mono는 1.32배다(includeFontPadding을 끈 값).
 -->
 <resources>
     <style name="Text">
         <item name="android:fontFamily">@font/wantedsans_regular</item>
-        <item name="android:textColor">@color/ink</item>
+        <item name="android:textColor">@color/text_1</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
-    <style name="Text.Hero">
+    <!-- 자리의 큰 제목(맡은 일 · 메모 · 설정), 처음 연결 화면의 첫 줄. -->
+    <style name="Text.Display">
         <item name="android:fontFamily">@font/wantedsans_bold</item>
-        <item name="android:textSize">24sp</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:lineSpacingExtra">2.5dp</item>
+    </style>
+    <!-- 시트의 제목. -->
+    <style name="Text.Title2">
+        <item name="android:fontFamily">@font/wantedsans_bold</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:letterSpacing">-0.01</item>
         <item name="android:lineSpacingExtra">4dp</item>
     </style>
-
+    <!-- 머리말의 제목, 카드 제목. -->
     <style name="Text.Title">
         <item name="android:fontFamily">@font/wantedsans_bold</item>
-        <item name="android:textSize">18sp</item>
-        <item name="android:lineSpacingExtra">2dp</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:lineSpacingExtra">3.5dp</item>
     </style>
 
     <style name="Text.Section">
@@ -35,54 +48,96 @@
     </style>
 
     <style name="Text.Body">
-        <item name="android:textSize">15sp</item>
-        <item name="android:lineSpacingExtra">4dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:lineSpacingExtra">7dp</item>
     </style>
 
+    <!-- 견본의 Callout. -->
     <style name="Text.BodyS">
-        <item name="android:textSize">14sp</item>
-        <item name="android:lineSpacingExtra">3dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineSpacingExtra">4dp</item>
     </style>
 
     <style name="Text.Label">
         <item name="android:fontFamily">@font/wantedsans_medium</item>
         <item name="android:textSize">13sp</item>
-        <item name="android:textColor">@color/ink_muted</item>
-        <item name="android:lineSpacingExtra">2dp</item>
+        <item name="android:textColor">@color/text_2</item>
+        <item name="android:lineSpacingExtra">2.5dp</item>
     </style>
 
     <style name="Text.Caption">
         <item name="android:textSize">12sp</item>
-        <item name="android:textColor">@color/ink_faint</item>
+        <item name="android:textColor">@color/text_3</item>
+        <item name="android:lineSpacingExtra">1.5dp</item>
     </style>
 
-    <!-- 고정폭 글: 파일 미리보기의 글 파일. 대화의 코드 블록과 같은 글꼴·크기다. -->
+    <!-- 메모: 붙여 둔 종이의 글(15, 줄 높이 22)과 고치는 시트의 글(16, 줄 높이 26). 종이에 쓴 글이라 줄 사이가 넉넉하다. -->
+    <style name="Text.Memo">
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineSpacingExtra">4dp</item>
+    </style>
+
+    <style name="Text.MemoEdit">
+        <item name="android:textSize">16sp</item>
+        <item name="android:lineSpacingExtra">7dp</item>
+    </style>
+
+    <!-- 표(대화의 글, 파일 미리보기): 머리 칸은 작고 옅게, 값은 본문보다 한 단 작게. 숫자는 폭이 같은 꼴이라 세로로 나란하다. -->
+    <style name="Text.TableHead">
+        <item name="android:fontFamily">@font/wantedsans_medium</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/text_2</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+    <style name="Text.TableCell">
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineSpacingExtra">4dp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <!-- 고정폭 글(13.5/20): 파일 미리보기의 글 파일. 대화의 코드 블록과 같은 글꼴·크기다. -->
     <style name="Text.Code">
         <item name="android:fontFamily">@font/jbmono_nl_regular</item>
         <item name="android:textSize">@dimen/text_code</item>
-        <item name="android:lineSpacingExtra">3dp</item>
+        <item name="android:lineSpacingExtra">2dp</item>
     </style>
 
-    <!-- 섹션 제목: 작은 네 갈래 별이 앞에 붙는다(StarLight의 AgentSectionTitle과 같은 모양). -->
-    <style name="SectionTitle" parent="Text.Section">
+    <!-- 묶음의 이름(view_section): 묶음 면 위의 작은 글자. 앞에 장식을 붙이지 않는다. -->
+    <style name="SectionLabel" parent="Text.Label">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:drawablePadding">@dimen/space_s</item>
-        <item name="android:gravity">center_vertical</item>
-        <item name="drawableStartCompat">@drawable/ic_sparkle_small</item>
+        <item name="android:fontFamily">@font/wantedsans_bold</item>
     </style>
 
-    <!-- 섹션 설명 -->
-    <style name="SectionBody" parent="Text.Label">
+    <!-- 묶음 이름 아래의 안내 한 줄(결과와 주의만). -->
+    <style name="SectionNote" parent="Text.Label">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">@dimen/space_xs</item>
+        <item name="android:fontFamily">@font/wantedsans_regular</item>
+        <item name="android:lineSpacingExtra">3dp</item>
     </style>
 
     <style name="RowTitle" parent="Text.Body">
         <item name="android:fontFamily">@font/wantedsans_medium</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <!-- 묶음 안 줄(item_setting_row)의 이름: 보통 굵기. 값과 스위치가 줄의 주인공이다. -->
+    <style name="RowTitle.Plain">
+        <item name="android:fontFamily">@font/wantedsans_regular</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+
+    <!-- 줄 끝의 "지금 값": 이름과 같은 줄에 한 줄로. -->
+    <style name="RowValue" parent="Text.Label">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/wantedsans_regular</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
     </style>
 
     <style name="RowBody" parent="Text.Label">
@@ -92,34 +147,135 @@
         <item name="android:fontFamily">@font/wantedsans_regular</item>
     </style>
 
-    <!-- 단추: 높이 44dp, 곡률 radius_m. 주 동작은 하늘색 채움(Primary), 그다음은 선(Secondary), 가장 약한 것은 글자만(Text). -->
+    <!--
+      스위치(MaterialSwitch): 알약이 아니라 둥근 네모다. 자리와 손잡이는 bg_switch_track · bg_switch_thumb이 그리고, 자리의 색은
+      color/switch_track(꺼짐 fill_3 → 켜짐 accent)이 칠한다. 그림은 작아도 누르는 자리는 touch_target이다.
+    -->
+    <style name="Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:thumb">@drawable/bg_switch_thumb</item>
+        <item name="track">@drawable/bg_switch_track</item>
+        <item name="trackTint">@color/switch_track</item>
+        <item name="thumbTint">@null</item>
+        <item name="trackDecoration">@null</item>
+        <item name="android:background">@null</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minWidth">@dimen/touch_target</item>
+        <item name="android:minHeight">@dimen/touch_target</item>
+    </style>
+
+    <!--
+      단추: 둥근 네모(radius_button. 면은 bg_button_*가 그린다), 글자는 15 bold. 채움은 화면에 하나다.
+        Primary    붓꽃색 채움 · 흰 글자    그 화면의 주 동작
+        Secondary  채운 면 · 잉크           그다음 동작(테두리가 없다)
+        Text       면 없이 붓꽃색 글자      가장 약한 동작(누를 때만 면이 보인다)
+      높이는 button_height_large(48)다. 줄 안에 끼는 작은 단추는 .Compact(44, 글자 14)이고, 글자 단추는 늘 44다.
+    -->
     <style name="Btn" parent="Text">
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">@dimen/button_height</item>
+        <item name="android:layout_height">@dimen/button_height_large</item>
         <item name="android:gravity">center</item>
         <item name="android:minWidth">@dimen/button_min_width</item>
-        <item name="android:paddingHorizontal">@dimen/space_l</item>
+        <item name="android:paddingHorizontal">@dimen/button_pad</item>
         <item name="android:fontFamily">@font/wantedsans_bold</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:focusable">true</item>
         <item name="android:clickable">true</item>
     </style>
 
     <style name="Btn.Primary">
         <item name="android:background">@drawable/bg_button_primary</item>
-        <item name="android:textColor">@color/on_sky</item>
+        <item name="android:textColor">@color/on_accent</item>
+    </style>
+
+    <style name="Btn.Primary.Compact">
+        <item name="android:layout_height">@dimen/button_height</item>
+        <item name="android:paddingHorizontal">@dimen/space_l</item>
+        <item name="android:textSize">14sp</item>
     </style>
 
     <style name="Btn.Secondary">
         <item name="android:background">@drawable/bg_button_secondary</item>
-        <item name="android:textColor">@color/ink</item>
+        <item name="android:textColor">@color/text_1</item>
+    </style>
+
+    <style name="Btn.Secondary.Compact">
+        <item name="android:layout_height">@dimen/button_height</item>
+        <item name="android:paddingHorizontal">@dimen/space_l</item>
+        <item name="android:textSize">14sp</item>
     </style>
 
     <style name="Btn.Text">
+        <item name="android:layout_height">@dimen/button_height</item>
         <item name="android:background">@drawable/bg_button_text</item>
-        <item name="android:textColor">@color/sky_deep</item>
+        <item name="android:textColor">@color/accent_text</item>
         <item name="android:minWidth">@dimen/touch_target</item>
         <item name="android:paddingHorizontal">@dimen/space_m</item>
+    </style>
+
+    <!--
+      입력 칸: 이름은 칸 위의 작은 글자(FieldLabel), 칸은 채운 면(초점이 오면 붓꽃색 테가 둘린다), 고칠 까닭은 칸 아래 한 줄(FieldNote).
+      글만 넣는 칸은 Field 하나로 그린다. 칸 안에 단추가 같이 놓이면(붙여넣기, 가린 글 보이기) FieldBox가 면을 그리고 그 안의
+      FieldInput이 글을 받는다(면이 안의 칸의 초점을 따라 테를 두른다). 뜬 면(대화상자) 위에서는 .Raised를 쓴다.
+    -->
+    <style name="FieldLabel" parent="Text.Label">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginHorizontal">@dimen/space_xs</item>
+        <item name="android:layout_marginBottom">@dimen/field_label_gap</item>
+    </style>
+
+    <style name="Field" parent="Text.Body">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/field_height</item>
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingHorizontal">@dimen/row_pad</item>
+        <item name="android:paddingVertical">@dimen/space_none</item>
+        <item name="android:lineSpacingExtra">@dimen/space_none</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColorHint">@color/text_3</item>
+    </style>
+
+    <style name="Field.Raised">
+        <item name="android:background">@drawable/bg_input_raised</item>
+    </style>
+
+    <style name="FieldBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/field_height</item>
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:addStatesFromChildren">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">@dimen/row_pad</item>
+        <item name="android:paddingEnd">@dimen/space_xs</item>
+    </style>
+
+    <style name="FieldBox.Raised">
+        <item name="android:background">@drawable/bg_input_raised</item>
+    </style>
+
+    <style name="FieldInput" parent="Text.Body">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@null</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:padding">@dimen/space_none</item>
+        <item name="android:lineSpacingExtra">@dimen/space_none</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColorHint">@color/text_3</item>
+    </style>
+
+    <!-- 칸 아래 한 줄: 고칠 까닭(danger)이나 글자 수. 글이 있을 때만 보인다(Fields). -->
+    <style name="FieldNote" parent="Text.Caption">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginHorizontal">@dimen/space_xs</item>
+        <item name="android:layout_marginTop">@dimen/space_xs</item>
+        <item name="android:textColor">@color/danger</item>
+        <item name="android:accessibilityLiveRegion">polite</item>
+        <item name="android:visibility">gone</item>
     </style>
 
     <!-- 칩: 제안, 첨부. 높이 36dp, 곡률 radius_s. -->
@@ -129,20 +285,38 @@
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingHorizontal">@dimen/space_m</item>
         <item name="android:background">@drawable/bg_chip</item>
-        <item name="android:textColor">@color/ink</item>
+        <item name="android:textColor">@color/text_1</item>
         <item name="android:maxLines">1</item>
         <item name="android:focusable">true</item>
         <item name="android:clickable">true</item>
     </style>
 
+    <!-- 아이콘 단추: 누르는 자리 44, 누를 때만 둥근 네모 면이 보인다. 그림은 선 아이콘이고 색은 둘째 잉크다(다르면 놓는 쪽이 정한다). -->
     <style name="IconButton">
-        <item name="android:layout_width">@dimen/touch_target</item>
-        <item name="android:layout_height">@dimen/touch_target</item>
-        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:layout_width">@dimen/icon_button</item>
+        <item name="android:layout_height">@dimen/icon_button</item>
+        <item name="android:background">@drawable/bg_icon_button</item>
         <item name="android:scaleType">center</item>
+        <item name="tint">@color/text_2</item>
     </style>
 
-    <!-- 시트의 행: 왼쪽에 아이콘과 이름, 오른쪽에 지금 값과 화살표(StarLight의 AgentSheetRow). -->
+    <!-- 대화의 줄 -->
+    <!-- 내 말풍선과 입력창의 글(16, 줄 높이 24): 면 안에 담긴 글이라 종이에 바로 쓰는 본문(Text.Body, 26)보다 줄 사이가 좁다. -->
+    <style name="Text.BodyTight" parent="Text.Body">
+        <item name="android:lineSpacingExtra">5dp</item>
+    </style>
+
+    <!-- 말 아래의 할 일(복사, 글 고르기): 글보다 옅은 작은 아이콘 단추. -->
+    <style name="MessageAction">
+        <item name="android:layout_width">@dimen/control</item>
+        <item name="android:layout_height">@dimen/control</item>
+        <item name="android:background">@drawable/bg_icon_button</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="android:padding">@dimen/action_pad</item>
+        <item name="tint">@color/text_3</item>
+    </style>
+
+    <!-- 시트 안 묶음(bg_group_raised)의 줄: 아이콘 · 이름 · 줄 끝의 지금 값과 화살표, 또는 선택지와 지금 값의 표시. 여백은 묶음 안의 줄(row_*)과 같다. -->
     <style name="SheetRow">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -150,8 +324,8 @@
         <item name="android:gravity">center_vertical</item>
         <item name="android:minHeight">@dimen/row_min_height</item>
         <item name="android:orientation">horizontal</item>
-        <item name="android:paddingStart">@dimen/space_l</item>
-        <item name="android:paddingEnd">@dimen/space_m</item>
+        <item name="android:paddingHorizontal">@dimen/row_pad</item>
+        <item name="android:paddingVertical">@dimen/row_pad_v</item>
     </style>
 
     <!-- 시트의 타일: 아이콘 아래 이름. -->
@@ -170,7 +344,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">@dimen/space_s</item>
-        <item name="android:textColor">@color/ink</item>
+        <item name="android:textColor">@color/text_1</item>
         <item name="android:maxLines">1</item>
     </style>
 
@@ -190,7 +364,7 @@
         <item name="android:layout_width">@dimen/icon_s</item>
         <item name="android:layout_height">@dimen/icon_s</item>
         <item name="android:importantForAccessibility">no</item>
-        <item name="tint">@color/sky_deep</item>
+        <item name="tint">@color/accent_text</item>
     </style>
 
     <style name="SheetActionLabel" parent="Text">
@@ -199,11 +373,11 @@
         <item name="android:layout_marginStart">@dimen/space_s</item>
         <item name="android:fontFamily">@font/wantedsans_bold</item>
         <item name="android:textSize">14sp</item>
-        <item name="android:textColor">@color/sky_deep</item>
+        <item name="android:textColor">@color/accent_text</item>
         <item name="android:maxLines">1</item>
     </style>
 
-    <!-- 가는 선: 면 대신 선으로 나눈다. -->
+    <!-- 가는 선: 묶음 안의 줄 사이, 내용이 밑으로 지나가는 머리말과 바의 가장자리에만 긋는다. 면은 선이 아니라 밝기로 나눈다. -->
     <style name="Hairline">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">@dimen/stroke</item>

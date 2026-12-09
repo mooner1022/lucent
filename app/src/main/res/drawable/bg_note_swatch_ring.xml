@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  메모 색 고르기에서 고른 칸의 둘레: 색 칸에서 한 뼘 떨어진 잉크색 고리. 색 칸(bg_note_swatch)은 tint로 칠하면 그 안의 선까지
+  같은 색이 되므로, 고리는 칸을 담는 자리에 따로 그린다. 곡률은 칸의 곡률(radius_s) + 사이(space_xs)다.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true"><shape android:shape="rectangle"><solid android:color="@android:color/transparent"/><corners android:radius="@dimen/radius_m"/><stroke android:width="@dimen/stroke_emphasis" android:color="@color/text_1"/></shape></item>
+    <item><shape android:shape="rectangle"><solid android:color="@android:color/transparent"/><corners android:radius="@dimen/radius_m"/></shape></item>
+</selector>

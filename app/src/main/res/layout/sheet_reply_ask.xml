@@ -32,9 +32,9 @@
                 style="@style/Text.BodyS"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/space_xl"
+                android:layout_marginHorizontal="@dimen/gutter"
                 android:layout_marginTop="@dimen/space_s"
-                android:textColor="@color/ink_muted"
+                android:textColor="@color/text_2"
                 tools:text="루시아가 카카오톡의 &apos;가족방&apos; 대화에 이렇게 답하려고 해요."/>
 
             <TextView
@@ -53,7 +53,7 @@
                 android:id="@+id/send"
                 style="@style/Btn.Primary"
                 android:layout_width="match_parent"
-                android:layout_marginHorizontal="@dimen/space_xl"
+                android:layout_marginHorizontal="@dimen/gutter"
                 android:layout_marginTop="@dimen/space_l"
                 android:text="@string/reply_ask_send"/>
 
@@ -61,7 +61,7 @@
                 android:id="@+id/skip"
                 style="@style/Btn.Secondary"
                 android:layout_width="match_parent"
-                android:layout_marginHorizontal="@dimen/space_xl"
+                android:layout_marginHorizontal="@dimen/gutter"
                 android:layout_marginTop="@dimen/space_s"
                 android:text="@string/reply_ask_skip"/>
 
@@ -70,7 +70,7 @@
                 style="@style/Text.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/space_xl"
+                android:layout_marginHorizontal="@dimen/gutter"
                 android:layout_marginTop="@dimen/space_m"
                 android:gravity="center_horizontal"
                 android:text="@string/reply_ask_note"/>

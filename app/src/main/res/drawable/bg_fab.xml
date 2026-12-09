@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 바 위 자리에 뜨는 단추(새 메모). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/scrim">
+    <item><shape android:shape="rectangle"><solid android:color="@color/accent"/><corners android:radius="@dimen/radius_m"/></shape></item>
+</ripple>

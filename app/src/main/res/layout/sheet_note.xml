@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  메모를 쓰고 고치는 시트(NoteSheet): 누른 종이가 그대로 올라온 것이라 시트의 면이 메모의 색이다(bg_note_sheet에 backgroundTint).
+  손잡이 → (루시아가 붙인 메모면) 얼굴 · "Lucia가 붙인 메모" → 글 → 색 다섯 칸과 글자 수 → 떼기 / 다 됐어요.
+  글이 길거나 자판이 올라오면 글 칸만 줄어들어 그 안에서 구르고, 아래 두 줄은 늘 보인다.
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_note_sheet"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_l"
+    android:paddingTop="@dimen/space_s"
+    android:paddingBottom="@dimen/space_l"
+    tools:backgroundTint="@color/note_yellow">
+
+    <View
+        android:layout_width="@dimen/sheet_handle_width"
+        android:layout_height="@dimen/sheet_handle_height"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="@dimen/space_s"
+        android:background="@drawable/bg_sheet_handle"
+        android:backgroundTint="@color/note_edge"
+        android:importantForAccessibility="no"/>
+
+    <!-- 누르면 다른 얼굴 자리처럼 프로필 그림을 크게 본다. -->
+    <LinearLayout
+        android:id="@+id/by"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_xs"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingVertical="@dimen/space_s"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/byFace"
+            android:layout_width="@dimen/note_face"
+            android:layout_height="@dimen/note_face"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_avatar_placeholder"/>
+
+        <TextView
+            android:id="@+id/byText"
+            style="@style/Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_s"
+            android:ellipsize="end"
+            android:fontFamily="@font/wantedsans_medium"
+            android:maxLines="1"
+            android:textColor="@color/text_2"
+            tools:text="Lucia가 붙인 메모"/>
+    </LinearLayout>
+
+    <!-- 글 칸: 다섯 줄에서 시작해 글만큼 자라고, 자리가 모자라면 이 안에서 구른다. -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <EditText
+            android:id="@+id/text"
+            style="@style/Text.MemoEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@null"
+            android:gravity="top|start"
+            android:hint="@string/notes_hint"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textCapSentences"
+            android:minLines="5"
+            android:paddingHorizontal="@dimen/space_xs"
+            android:paddingVertical="@dimen/space_s"
+            android:textColorHint="@color/text_2"/>
+    </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- 색 다섯 칸(item_note_swatch). 하나만 고른다. -->
+        <LinearLayout
+            android:id="@+id/colors"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"/>
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"/>
+
+        <TextView
+            android:id="@+id/count"
+            style="@style/Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_xs"
+            android:fontFeatureSettings="tnum"
+            android:textColor="@color/text_2"
+            tools:text="24 / 2000"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_m"
+        android:orientation="horizontal">
+
+        <!-- 새 메모에는 뗄 것이 없으므로 숨긴다. 색이 입혀진 종이 위라 위험색을 쓰지 않는다. -->
+        <TextView
+            android:id="@+id/remove"
+            style="@style/Btn.Secondary"
+            android:layout_width="0dp"
+            android:layout_marginEnd="@dimen/space_s"
+            android:layout_weight="1"
+            android:background="@drawable/bg_button_note"
+            android:text="@string/notes_remove"/>
+
+        <TextView
+            android:id="@+id/done"
+            style="@style/Btn.Secondary"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_button_note"
+            android:text="@string/notes_done"/>
+    </LinearLayout>
+</LinearLayout>

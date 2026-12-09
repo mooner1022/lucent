@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 사라지는 중인 뷰의 표시(Motion.pop). -->
+    <item name="motion_leaving" type="id"/>
+</resources>

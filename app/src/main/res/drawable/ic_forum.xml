@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 오간 대화(대화방, 다른 곳의 대화). 말풍선 둘(ic_rooms와 같은 그림). 기능을 대표하는 아이콘(design.md 8장 "줄"): 다른 ic_*와 같은 24dp 선 꼴(굵기 1.75, 둥근 끝)이고 놓는 자리에서 칠한다. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="?attr/colorControlNormal">
+    <path
+        android:pathData="M5 4.5h8A2.5 2.5 0 0 1 15.5 7v4a2.5 2.5 0 0 1-2.5 2.5H9.5L6 16.5v-3H5A2.5 2.5 0 0 1 2.5 11V7A2.5 2.5 0 0 1 5 4.5zM18.5 9.5h.5a2.5 2.5 0 0 1 2.5 2.5v3.5A2.5 2.5 0 0 1 19 18h-1v3l-3.5-3H12"
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="1.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"/>
+</vector>

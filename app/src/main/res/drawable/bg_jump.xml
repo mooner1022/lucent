@@ -1,6 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/surface"/>
-    <corners android:radius="@dimen/radius_m"/>
-    <stroke android:width="@dimen/stroke" android:color="@color/line"/>
-</shape>
+<!-- 맨 아래로 가는 단추: 대화 위에 뜬다. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="@color/raised"/><corners android:radius="@dimen/radius_s"/><stroke android:width="@dimen/stroke" android:color="@color/ring"/></shape>

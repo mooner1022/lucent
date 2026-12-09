@@ -1,23 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  처음 설정(그리고 바꿀 때): 상자 없이 바탕 위에 섹션 이름 → 입력 칸. 본문은 하늘 머리말 뒤까지 이어진다.
-  앱을 쓰는 데 넣어야 하는 값은 모두 여기 있다: 서버 주소, 토큰, 푸시의 Firebase 값(선택).
+  처음 연결(그리고 바꿀 때): 바탕 위에 큰 첫 줄 → 입력 칸들 → 맨 아래의 단추 둘. 면을 따로 띄우지 않는다.
+  칸은 채운 면이고 이름은 칸 위의 작은 글자, 고칠 까닭은 칸 아래 한 줄이다(styles.xml "입력 칸"). 안내 글은 묶음마다 한 줄까지다
+  (어디서 얻는지, 비우면 어떻게 되는지).
+  앱을 쓰는 데 넣어야 하는 값은 모두 여기 있다: 서버 주소, 토큰, 푸시의 Firebase 값(선택. 글자 단추 아래에 접혀 있다).
+  내용이 짧으면 단추는 화면 아래에 붙고, 길면 내용과 함께 구른다.
 -->
-<FrameLayout
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/pageHeader"
+        layout="@layout/view_page_header"/>
+
+    <!-- 본문이 머리말 밑으로 지나가는 동안에만 보인다. -->
+    <View
+        android:id="@+id/pageHeaderLine"
+        style="@style/Hairline"/>
 
     <ScrollView
         android:id="@+id/scroll"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToPadding="false"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:fillViewport="true"
-        android:overScrollMode="never">
+        android:overScrollMode="never"
+        android:scrollbars="none">
 
         <LinearLayout
             android:id="@+id/content"
@@ -25,17 +39,17 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="@dimen/gutter"
-            android:paddingTop="@dimen/space_l"
-            android:paddingBottom="@dimen/space_l">
+            android:paddingTop="@dimen/space_s"
+            android:paddingBottom="@dimen/gutter">
 
-            <!-- 처음 연결할 때만: 루시아의 얼굴과 첫 줄. 주소·토큰을 바꾸러 왔을 때는 보이지 않는다. -->
+            <!-- 처음 연결할 때만: 루시아의 얼굴, 큰 첫 줄, 할 일 한 줄. 주소·토큰을 바꾸러 왔을 때는 보이지 않는다. -->
             <LinearLayout
                 android:id="@+id/hero"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_l"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
+                android:layout_marginTop="@dimen/gutter"
+                android:layout_marginBottom="@dimen/space_s"
+                android:orientation="vertical"
                 android:visibility="gone"
                 tools:visibility="visible">
 
@@ -45,94 +59,100 @@
                     android:importantForAccessibility="no"
                     android:scaleType="centerCrop"
                     android:src="@drawable/ic_portrait_placeholder"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Lucent.Image"/>
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Lucent.Face"/>
 
                 <TextView
-                    style="@style/Text.Hero"
-                    android:layout_width="0dp"
+                    style="@style/Text.Display"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_l"
-                    android:layout_weight="1"
+                    android:layout_marginTop="@dimen/gutter"
+                    android:accessibilityHeading="true"
                     android:text="@string/setup_hero"/>
+
+                <TextView
+                    style="@style/Text.BodyS"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/field_label_gap"
+                    android:text="@string/setup_lead"
+                    android:textColor="@color/text_2"/>
+            </LinearLayout>
+
+            <!-- 서버 주소: 집 안과 밖. 하나만 넣어도 된다. -->
+            <TextView
+                style="@style/FieldLabel"
+                android:layout_marginTop="@dimen/space_l"
+                android:labelFor="@+id/home"
+                android:text="@string/setup_home_label"/>
+
+            <EditText
+                android:id="@id/home"
+                style="@style/Field"
+                android:hint="@string/setup_home_hint"
+                android:importantForAutofill="no"
+                android:inputType="textUri"/>
+
+            <TextView
+                android:id="@+id/homeError"
+                style="@style/FieldNote"
+                tools:text="주소를 다시 확인해 주세요"
+                tools:visibility="visible"/>
+
+            <TextView
+                style="@style/FieldLabel"
+                android:layout_marginTop="@dimen/space_l"
+                android:labelFor="@+id/publicAddress"
+                android:text="@string/setup_public_label"/>
+
+            <EditText
+                android:id="@id/publicAddress"
+                style="@style/Field"
+                android:hint="@string/setup_public_hint"
+                android:importantForAutofill="no"
+                android:inputType="textUri"/>
+
+            <TextView
+                android:id="@+id/publicError"
+                style="@style/FieldNote"/>
+
+            <TextView
+                style="@style/SectionNote"
+                android:layout_marginHorizontal="@dimen/space_xs"
+                android:layout_marginTop="@dimen/space_s"
+                android:text="@string/setup_addresses_help"/>
+
+            <!-- 토큰: 칸 안에 붙여넣기 단추가 같이 놓인다. -->
+            <TextView
+                style="@style/FieldLabel"
+                android:layout_marginTop="@dimen/space_l"
+                android:labelFor="@+id/token"
+                android:text="@string/setup_token"/>
+
+            <LinearLayout style="@style/FieldBox">
+
+                <EditText
+                    android:id="@id/token"
+                    style="@style/FieldInput"
+                    android:hint="@string/setup_token_hint"
+                    android:importantForAutofill="no"
+                    android:inputType="textPassword|textNoSuggestions"/>
+
+                <TextView
+                    android:id="@+id/tokenPaste"
+                    style="@style/Btn.Text"
+                    android:text="@string/setup_paste"/>
             </LinearLayout>
 
             <TextView
-                android:id="@+id/intro"
-                style="@style/Text.BodyS"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/setup_intro"
-                android:textColor="@color/ink_muted"/>
-
-            <TextView
-                style="@style/SectionTitle"
-                android:layout_marginTop="@dimen/space_xl"
-                android:text="@string/setup_addresses"/>
-
-            <TextView
-                style="@style/SectionBody"
-                android:text="@string/setup_addresses_help"/>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/homeLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_l"
-                android:hint="@string/setup_home_hint">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/home"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:importantForAutofill="no"
-                    android:inputType="textUri"
-                    android:singleLine="true"/>
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/publicLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_m"
-                android:hint="@string/setup_public_hint">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/publicAddress"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:importantForAutofill="no"
-                    android:inputType="textUri"
-                    android:singleLine="true"/>
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <TextView
-                style="@style/SectionTitle"
-                android:layout_marginTop="@dimen/space_xl"
-                android:text="@string/setup_token"/>
+                android:id="@+id/tokenError"
+                style="@style/FieldNote"/>
 
             <TextView
                 android:id="@+id/tokenHelp"
-                style="@style/SectionBody"
+                style="@style/SectionNote"
+                android:layout_marginHorizontal="@dimen/space_xs"
+                android:layout_marginTop="@dimen/space_s"
                 android:text="@string/setup_token_help"/>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tokenLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_l"
-                android:hint="@string/setup_token_hint"
-                app:endIconContentDescription="@string/setup_paste"
-                app:endIconDrawable="@drawable/ic_paste"
-                app:endIconMode="custom">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/token"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:importantForAutofill="no"
-                    android:inputType="textPassword|textNoSuggestions"
-                    android:singleLine="true"/>
-            </com.google.android.material.textfield.TextInputLayout>
 
             <!--
               푸시(선택): 빌드에 Firebase 설정이 들어 있지 않으면 여기서 넣는다. 파일에서 불러오거나 직접 적는다.
@@ -140,13 +160,16 @@
             -->
             <TextView
                 android:id="@+id/pushTitle"
-                style="@style/SectionTitle"
+                style="@style/SectionLabel"
+                android:layout_marginHorizontal="@dimen/space_xs"
                 android:layout_marginTop="@dimen/space_xl"
+                android:accessibilityHeading="true"
                 android:text="@string/setup_push"/>
 
             <TextView
                 android:id="@+id/pushHelp"
-                style="@style/SectionBody"
+                style="@style/SectionNote"
+                android:layout_marginHorizontal="@dimen/space_xs"
                 android:text="@string/setup_push_help"/>
 
             <LinearLayout
@@ -154,17 +177,18 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_m"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/pushImport"
-                    style="@style/Btn.Secondary"
+                    style="@style/Btn.Secondary.Compact"
                     android:text="@string/setup_push_import"/>
 
                 <TextView
                     android:id="@+id/pushManual"
                     style="@style/Btn.Text"
-                    android:layout_marginStart="@dimen/space_s"
+                    android:layout_marginStart="@dimen/space_xs"
                     android:text="@string/setup_push_manual"/>
             </LinearLayout>
 
@@ -174,6 +198,7 @@
                 style="@style/Text.Label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_xs"
                 android:layout_marginTop="@dimen/space_s"
                 android:visibility="gone"
                 tools:text="불러왔어요"
@@ -187,53 +212,55 @@
                 android:visibility="gone"
                 tools:visibility="visible">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/projectIdLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_m"
-                    android:hint="@string/setup_push_project_hint">
+                <TextView
+                    style="@style/FieldLabel"
+                    android:layout_marginTop="@dimen/space_l"
+                    android:labelFor="@+id/projectId"
+                    android:text="@string/setup_push_project_label"/>
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/projectId"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:importantForAutofill="no"
-                        android:inputType="textNoSuggestions|textVisiblePassword"
-                        android:singleLine="true"/>
-                </com.google.android.material.textfield.TextInputLayout>
+                <EditText
+                    android:id="@id/projectId"
+                    style="@style/Field"
+                    android:hint="@string/setup_push_project_hint"
+                    android:importantForAutofill="no"
+                    android:inputType="textNoSuggestions|textVisiblePassword"/>
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/appIdLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_m"
-                    android:hint="@string/setup_push_app_hint">
+                <TextView
+                    android:id="@+id/projectIdError"
+                    style="@style/FieldNote"/>
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/appId"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:importantForAutofill="no"
-                        android:inputType="textNoSuggestions|textVisiblePassword"
-                        android:singleLine="true"/>
-                </com.google.android.material.textfield.TextInputLayout>
+                <TextView
+                    style="@style/FieldLabel"
+                    android:layout_marginTop="@dimen/space_l"
+                    android:labelFor="@+id/appId"
+                    android:text="@string/setup_push_app_label"/>
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/apiKeyLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_m"
-                    android:hint="@string/setup_push_key_hint">
+                <EditText
+                    android:id="@id/appId"
+                    style="@style/Field"
+                    android:hint="@string/setup_push_app_hint"
+                    android:importantForAutofill="no"
+                    android:inputType="textNoSuggestions|textVisiblePassword"/>
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/apiKey"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:importantForAutofill="no"
-                        android:inputType="textNoSuggestions|textVisiblePassword"
-                        android:singleLine="true"/>
-                </com.google.android.material.textfield.TextInputLayout>
+                <TextView
+                    android:id="@+id/appIdError"
+                    style="@style/FieldNote"/>
+
+                <TextView
+                    style="@style/FieldLabel"
+                    android:layout_marginTop="@dimen/space_l"
+                    android:labelFor="@+id/apiKey"
+                    android:text="@string/setup_push_key_label"/>
+
+                <EditText
+                    android:id="@id/apiKey"
+                    style="@style/Field"
+                    android:importantForAutofill="no"
+                    android:inputType="textNoSuggestions|textVisiblePassword"/>
+
+                <TextView
+                    android:id="@+id/apiKeyError"
+                    style="@style/FieldNote"/>
             </LinearLayout>
 
             <!-- 연결 확인 결과: 길마다 한 줄. 결과가 있을 때만 나타난다. -->
@@ -241,33 +268,32 @@
                 android:id="@+id/results"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_xs"
                 android:layout_marginTop="@dimen/space_l"
                 android:orientation="vertical"
                 android:visibility="gone"
                 tools:visibility="visible"/>
 
-            <LinearLayout
+            <!-- 내용이 화면보다 짧으면 남는 높이를 여기가 가져가 단추가 아래에 붙는다. -->
+            <Space
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="0dp"
+                android:layout_weight="1"/>
+
+            <!-- 주 동작은 하나다(채움). 그 아래에 확인만 하는 단추. -->
+            <TextView
+                android:id="@+id/save"
+                style="@style/Btn.Primary"
+                android:layout_width="match_parent"
                 android:layout_marginTop="@dimen/space_xl"
-                android:gravity="end"
-                android:orientation="horizontal">
+                android:text="@string/setup_save"/>
 
-                <TextView
-                    android:id="@+id/check"
-                    style="@style/Btn.Secondary"
-                    android:text="@string/setup_check"/>
-
-                <TextView
-                    android:id="@+id/save"
-                    style="@style/Btn.Primary"
-                    android:layout_marginStart="@dimen/space_s"
-                    android:text="@string/setup_save"/>
-            </LinearLayout>
+            <TextView
+                android:id="@+id/check"
+                style="@style/Btn.Secondary"
+                android:layout_width="match_parent"
+                android:layout_marginTop="@dimen/space_s"
+                android:text="@string/setup_check"/>
         </LinearLayout>
     </ScrollView>
-
-    <include
-        android:id="@+id/pageHeader"
-        layout="@layout/view_page_header"/>
-</FrameLayout>
+</LinearLayout>

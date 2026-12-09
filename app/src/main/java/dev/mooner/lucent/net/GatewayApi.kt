@@ -173,6 +173,17 @@ class GatewayApi(
         fetchCapped(dest, maxBytes) { base -> "$base/v1/profile/avatar".toHttpUrl().newBuilder().addPathSegment(id).build() }
     }
 
+    // ------------------------------------------------------------------ 에이전트(사양 8.12)
+
+    /**
+     * 다른 에이전트의 그림을 [dest]에 받는다. [path]는 `agents.list`가 준 `avatar.url`이고(`/v1/agents/{id}/avatar/{file}`),
+     * 기준 주소 뒤에 그대로 붙인다. 부르는 쪽이 꼴을 확인한 것만 넘긴다([dev.mooner.lucent.protocol.AgentAvatar.usable]).
+     * 예전 그림이나 없는 에이전트는 `404 not_found`다([ApiException]).
+     */
+    suspend fun agentAvatar(path: String, dest: File, maxBytes: Long) {
+        fetchCapped(dest, maxBytes) { base -> (base.trimEnd('/') + path).toHttpUrl() }
+    }
+
     // ------------------------------------------------------------------ 브라우저 화면 넘겨받기(사양 8.9)
 
     /**

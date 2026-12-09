@@ -27,8 +27,8 @@
         style="@style/Text.Caption"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_xl"
-        android:gravity="center"
+        android:layout_marginHorizontal="@dimen/gutter"
+        android:layout_marginTop="@dimen/space_xs"
         tools:text="1.8 KB · 텍스트"/>
 
     <!-- 받는 중. 크기를 알면 얼마나 받았는지 고리가 찬다. -->
@@ -46,9 +46,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:indeterminate="true"
-            app:indicatorColor="@color/sky_deep"
+            app:indicatorColor="@color/accent_text"
             app:indicatorSize="@dimen/icon_m"
-            app:trackColor="@color/sky_wash"
+            app:trackColor="@color/accent_soft"
             app:trackThickness="@dimen/stroke_emphasis"/>
 
         <TextView
@@ -65,7 +65,7 @@
         style="@style/Text.Label"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_xl"
+        android:layout_marginHorizontal="@dimen/gutter"
         android:layout_marginTop="@dimen/space_m"
         android:visibility="gone"
         tools:text="파일이 커서 앞부분 256 KB만 보여요."
@@ -75,7 +75,7 @@
     <TextView
         android:id="@+id/retry"
         style="@style/Btn.Text"
-        android:layout_marginStart="@dimen/space_m"
+        android:layout_marginStart="@dimen/space_s"
         android:layout_marginTop="@dimen/space_xs"
         android:text="@string/preview_retry"
         android:visibility="gone"
@@ -140,7 +140,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:adjustViewBounds="true"
-                android:background="@color/sky_wash"
+                android:background="@color/fill_1"
                 android:foreground="?attr/selectableItemBackground"
                 android:visibility="gone"
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Lucent.Image"/>

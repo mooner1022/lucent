@@ -9,7 +9,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.textfield.TextInputLayout
 import dev.mooner.lucent.R
 import dev.mooner.lucent.databinding.DialogFormBinding
 import dev.mooner.lucent.databinding.ItemFormCheckBinding
@@ -49,14 +48,15 @@ object FormDialog {
                 checks[field] = row
             } else {
                 val row = ItemFormTextBinding.inflate(inflater, binding.fields, false)
-                row.inputLayout.hint = Plain.text(field.label)
+                row.inputLabel.text = Plain.text(field.label)
                 val secret = field.kind == FormField.SECRET
                 row.input.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or
                     if (secret) InputType.TYPE_TEXT_VARIATION_PASSWORD else InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-                if (secret) row.inputLayout.endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE
+                // 칸의 종류를 정한 뒤에 부른다(종류를 바꾸면 가리는 방식이 처음으로 돌아간다).
+                if (secret) Fields.concealable(row.input, row.reveal)
                 row.input.imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING or EditorInfo.IME_ACTION_NEXT
                 row.input.doAfterTextChanged {
-                    row.inputLayout.error = null
+                    Fields.error(row.inputError, null)
                     binding.problem.isVisible = false
                 }
                 binding.fields.addView(row.root)
@@ -82,10 +82,11 @@ object FormDialog {
                     is Forms.Problem.TooShort -> context.getString(R.string.prompt_too_short, problem.min)
                     is Forms.Problem.TooLong -> context.getString(R.string.prompt_too_long, problem.max)
                 }
-                row.inputLayout.error = reason
+                Fields.error(row.inputError, reason)
                 if (reason != null && firstBad == null) firstBad = row
             }
             firstBad?.let {
+                Haptics.reject(it.input)
                 it.input.requestFocus()
                 return
             }

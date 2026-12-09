@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 푸시(서버가 깨워 알린다). 기능을 대표하는 아이콘(design.md 8장 "줄"): 다른 ic_*와 같은 24dp 선 꼴(굵기 1.75, 둥근 끝)이고 놓는 자리에서 칠한다. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="?attr/colorControlNormal">
+    <path
+        android:pathData="M7.5 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18.2 11a3.8 3.8 0 0 1-.7 7.5z"
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="1.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"/>
+</vector>

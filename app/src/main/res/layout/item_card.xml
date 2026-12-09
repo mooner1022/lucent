@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  카드(포함 두 겹: 카드 → 내용). 안에 상자를 만들지 않고 가는 선과 간격으로 나눈다.
-  위계: 머리(어조 아이콘과 상태 한 줄 → 제목) → 내용(필드 → 선 → 본문 → 꼬리말 → 단추).
-  답을 기다리는 카드는 금사 윤곽선으로 서고 내용을 줄이지 않고 다 보인다(사양 12.5).
-  닫힌 카드는 머리 한 줄로 접히고(영수증) 누르면 내용이 펼쳐진다.
+  카드(포함 두 겹: 카드 → 내용). 선이 아니라 면의 밝기와 간격으로 나눈다.
+  위계: 머리(어조 표시와 상태 한 줄 → 제목) → 내용(필드 → 옮겨 적은 글 → 꼬리말 → 단추).
+  - 답을 기다리는 카드: 대화에서 하나뿐인 뜬 면이다(bg_card_pending: raised, radius_l, 호박색 둘레, elevation_card). 내용을 줄이지
+    않고 다 보이고(사양 12.5), 옮겨 적은 글은 뜬 면 위의 면(bg_card_body)에 담기며, 단추는 맨 아래에 폭을 나눠 놓인다.
+  - 닫힌 카드: 평평한 채운 면이다(bg_card: fill_1, radius_m). 머리 두 줄(결과 · 제목)로 접혀 있다가 누르면 내용이 펼쳐진다.
+  면, 뜬 높이, 머리의 위아래 여백, 제목의 글자, 그림자가 잘리지 않게 두는 아래 여백은 목록이 대기 여부에 따라 정한다
+  (ChatAdapter.CardHolder).
 -->
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -11,6 +14,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:clipToPadding="false"
     android:paddingHorizontal="@dimen/gutter"
     android:paddingTop="@dimen/space_m">
 
@@ -43,20 +47,24 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
+                    <!-- 어조 표시: 대기는 호박색 점, 닫힌 카드는 결과의 선 아이콘(색에만 기대지 않게 모양이 다르다). -->
                     <ImageView
                         android:id="@+id/tone"
                         android:layout_width="@dimen/icon_s"
                         android:layout_height="@dimen/icon_s"
                         android:layout_marginEnd="@dimen/space_s"
                         android:importantForAccessibility="no"
-                        tools:src="@drawable/ic_sparkle"/>
+                        android:scaleType="centerInside"
+                        tools:src="@drawable/bg_status_dot"
+                        tools:tint="@color/attn_dot"/>
 
                     <TextView
                         android:id="@+id/headline"
                         style="@style/Text.Label"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        tools:text="확인해 주세요"/>
+                        tools:text="확인해 주세요"
+                        tools:textColor="@color/attn"/>
                 </LinearLayout>
 
                 <TextView
@@ -70,13 +78,13 @@
 
             <ImageView
                 android:id="@+id/chevron"
-                android:layout_width="@dimen/icon_m"
-                android:layout_height="@dimen/icon_m"
+                android:layout_width="@dimen/row_chevron"
+                android:layout_height="@dimen/row_chevron"
                 android:layout_marginStart="@dimen/space_s"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_chevron"
                 android:visibility="gone"
-                app:tint="@color/ink_faint"/>
+                app:tint="@color/text_3"/>
         </LinearLayout>
 
         <LinearLayout
@@ -87,23 +95,22 @@
             android:paddingHorizontal="@dimen/space_l"
             android:paddingBottom="@dimen/space_l">
 
+            <!-- 이름과 값의 짝(item_card_field). 짧은 값은 둘씩 나란히 놓인다. -->
             <LinearLayout
                 android:id="@+id/fields"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"/>
 
-            <View
-                android:id="@+id/bodyLine"
-                style="@style/Hairline"
-                android:layout_marginTop="@dimen/space_m"/>
-
+            <!-- 옮겨 적은 글. 대기 카드에서는 면에 담기고(bg_card_body), 닫힌 카드에서는 면 없이 옅은 글이다(목록이 정한다). -->
             <TextView
                 android:id="@+id/body"
                 style="@style/Text.BodyS"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_m"
+                android:layout_marginTop="@dimen/space_s"
+                android:background="@drawable/bg_card_body"
+                android:padding="@dimen/space_m"
                 tools:text="안녕하세요, …"/>
 
             <TextView
@@ -112,14 +119,16 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_m"
+                android:fontFeatureSettings="tnum"
                 tools:text="만료 11-19 15:00 · apr-1a2b"/>
 
+            <!-- 단추(item_card_button): 둘까지는 폭을 똑같이 나눠 나란히, 셋부터는 한 줄에 하나씩 놓인다. -->
             <LinearLayout
                 android:id="@+id/buttons"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_l"
-                android:gravity="end"
+                android:baselineAligned="false"
                 android:orientation="horizontal"/>
         </LinearLayout>
     </LinearLayout>

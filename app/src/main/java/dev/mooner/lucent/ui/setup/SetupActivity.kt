@@ -6,7 +6,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,7 +13,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updateLayoutParams
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -31,9 +29,9 @@ import dev.mooner.lucent.protocol.describeError
 import dev.mooner.lucent.push.FirebaseConfig
 import dev.mooner.lucent.push.PushRegistrar
 import dev.mooner.lucent.ui.chat.ChatActivity
+import dev.mooner.lucent.ui.common.Fields
 import dev.mooner.lucent.ui.common.applyPageInsets
 import dev.mooner.lucent.ui.common.enableAppEdgeToEdge
-import dev.mooner.lucent.ui.sky.PageSky
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -55,7 +53,6 @@ import kotlinx.coroutines.withContext
 class SetupActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySetupBinding
-    private lateinit var sky: PageSky
     private val hub by lazy { LucentHub.get(this) }
     private val editing by lazy { intent.getBooleanExtra(EXTRA_EDIT, false) && hub.settings.isConfigured }
 
@@ -81,32 +78,28 @@ class SetupActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySetupBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        applyPageInsets(binding.root, binding.pageHeader.header, binding.pageHeader.headerContent, binding.pageHeader.sky, binding.scroll)
-        sky = PageSky(this, binding.pageHeader)
-        sky.refresh(animate = false)
-        // 처음 연결할 때는 돌아갈 화면이 없다: 뒤로 가기 대신 루시아의 얼굴과 첫 줄을 보인다.
+        // 처음 연결할 때는 돌아갈 화면도 제목도 없다: 머리말 줄을 두지 않고(상태 표시줄만큼만 비운다) 루시아의 얼굴과 큰 첫 줄을 보인다.
+        applyPageInsets(binding.root, binding.pageHeader.headerContent, binding.scroll, binding.pageHeaderLine, bar = editing)
         binding.hero.isVisible = !editing
         binding.pageHeader.back.isVisible = editing
-        if (!editing) binding.pageHeader.pageTitle.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-            marginStart = resources.getDimensionPixelSize(R.dimen.space_m)
-        }
-
-        binding.pageHeader.pageTitle.setText(if (editing) R.string.setup_title_edit else R.string.setup_title)
+        binding.pageHeader.pageTitle.isVisible = editing
+        binding.pageHeader.pageTitle.setText(R.string.setup_title_edit)
         binding.pageHeader.back.setOnClickListener { finish() }
 
         if (editing) {
             binding.home.setText(hub.settings.homeBase.orEmpty())
             binding.publicAddress.setText(hub.settings.publicBase.orEmpty())
-            binding.tokenLayout.hint = getString(R.string.setup_token_keep_hint)
-            binding.tokenHelp.setText(R.string.setup_token_help_edit)
+            binding.token.hint = getString(R.string.setup_token_keep_hint)
+            // 어디서 발급하는지는 처음에만 알린다. 바꾸러 왔을 때는 칸 안의 글("비워 두면 그대로")이면 된다.
+            binding.tokenHelp.isVisible = false
         }
 
-        binding.tokenLayout.setEndIconOnClickListener { pasteToken() }
+        binding.tokenPaste.setOnClickListener { pasteToken() }
         for (field in listOf(binding.home, binding.publicAddress, binding.token)) {
             field.doAfterTextChanged {
-                binding.homeLayout.error = null
-                binding.publicLayout.error = null
-                binding.tokenLayout.error = null
+                Fields.error(binding.homeError, null)
+                Fields.error(binding.publicError, null)
+                Fields.error(binding.tokenError, null)
             }
         }
 
@@ -123,7 +116,6 @@ class SetupActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        sky.refresh()
     }
 
     private fun pasteToken() {
@@ -144,6 +136,8 @@ class SetupActivity : AppCompatActivity() {
             binding.pushActions.isVisible = false
             return
         }
+        // 넣을 것이 있을 때만 "선택"이라고 적는다(빌드에 든 설정이 있으면 고를 것이 없다).
+        binding.pushTitle.setText(R.string.setup_push_optional)
         if (savedInstanceState == null) hub.settings.firebase?.let(::fillPush)
         else if (savedInstanceState.getBoolean(STATE_PUSH_FIELDS)) binding.pushFields.isVisible = true
         binding.pushImport.setOnClickListener { pickPushFile.launch(PUSH_FILE_TYPES) }
@@ -154,9 +148,9 @@ class SetupActivity : AppCompatActivity() {
         }
         for (field in listOf(binding.projectId, binding.appId, binding.apiKey)) {
             field.doAfterTextChanged {
-                binding.projectIdLayout.error = null
-                binding.appIdLayout.error = null
-                binding.apiKeyLayout.error = null
+                Fields.error(binding.projectIdError, null)
+                Fields.error(binding.appIdError, null)
+                Fields.error(binding.apiKeyError, null)
             }
         }
         // 설정 화면의 푸시 줄에서 왔으면 이 구역부터 보인다.
@@ -207,7 +201,7 @@ class SetupActivity : AppCompatActivity() {
 
     private fun pushNote(text: String, failed: Boolean) {
         binding.pushNote.text = text
-        binding.pushNote.setTextColor(getColor(if (failed) R.color.error else R.color.ink_muted))
+        binding.pushNote.setTextColor(getColor(if (failed) R.color.danger else R.color.text_2))
         binding.pushNote.isVisible = true
     }
 
@@ -217,13 +211,13 @@ class SetupActivity : AppCompatActivity() {
         val entered = FirebaseConfig.entered(binding.projectId.text.toString(), binding.appId.text.toString(), binding.apiKey.text.toString())
         if (entered !is FirebaseConfig.Entered.Invalid) return entered
         binding.pushFields.isVisible = true
-        val layouts = mapOf(
-            FirebaseConfig.Field.PROJECT_ID to (binding.projectIdLayout to R.string.setup_push_project_invalid),
-            FirebaseConfig.Field.APP_ID to (binding.appIdLayout to R.string.setup_push_app_invalid),
-            FirebaseConfig.Field.API_KEY to (binding.apiKeyLayout to R.string.setup_push_key_invalid),
+        val slots = mapOf(
+            FirebaseConfig.Field.PROJECT_ID to Triple(binding.projectId, binding.projectIdError, R.string.setup_push_project_invalid),
+            FirebaseConfig.Field.APP_ID to Triple(binding.appId, binding.appIdError, R.string.setup_push_app_invalid),
+            FirebaseConfig.Field.API_KEY to Triple(binding.apiKey, binding.apiKeyError, R.string.setup_push_key_invalid),
         )
-        for (field in entered.fields) layouts.getValue(field).let { (layout, reason) -> layout.error = getString(reason) }
-        layouts.getValue(entered.fields.first()).first.requestFocus()
+        for (field in entered.fields) slots.getValue(field).let { (_, note, reason) -> Fields.error(note, getString(reason)) }
+        slots.getValue(entered.fields.first()).first.requestFocus()
         return null
     }
 
@@ -231,8 +225,8 @@ class SetupActivity : AppCompatActivity() {
 
     /** 입력을 검사하고 두 주소를 확인한다. [save]이면 쓸 수 있을 때 저장하고 대화 화면으로 간다. */
     private fun run(save: Boolean) {
-        val home = parse(binding.home.text.toString(), binding.homeLayout)
-        val pub = parse(binding.publicAddress.text.toString(), binding.publicLayout)
+        val home = parse(binding.home.text.toString(), binding.homeError)
+        val pub = parse(binding.publicAddress.text.toString(), binding.publicError)
         if (home === INVALID || pub === INVALID) return
 
         val addresses = listOfNotNull(
@@ -240,14 +234,14 @@ class SetupActivity : AppCompatActivity() {
             (pub as? AddressPolicy.Result.Ok)?.let { Route.PUBLIC to it },
         )
         if (addresses.isEmpty()) {
-            binding.homeLayout.error = getString(R.string.setup_need_address)
+            Fields.error(binding.homeError, getString(R.string.setup_need_address))
             return
         }
 
         val typed = binding.token.text.toString().trim()
         val token = typed.ifEmpty { if (editing) hub.settings.token.orEmpty() else "" }
         if (!tokenLooksValid(token)) {
-            binding.tokenLayout.error = getString(R.string.setup_token_invalid)
+            Fields.error(binding.tokenError, getString(R.string.setup_token_invalid))
             return
         }
         val push = (readPush() ?: return).let { (it as? FirebaseConfig.Entered.Ok)?.config }
@@ -261,12 +255,12 @@ class SetupActivity : AppCompatActivity() {
         }
     }
 
-    private fun parse(text: String, layout: com.google.android.material.textfield.TextInputLayout): Any? {
+    private fun parse(text: String, note: TextView): Any? {
         if (text.isBlank()) return null
         return when (val r = AddressPolicy.parse(text)) {
             is AddressPolicy.Result.Ok -> r
             is AddressPolicy.Result.Rejected -> {
-                layout.error = r.reason
+                Fields.error(note, r.reason)
                 INVALID
             }
         }
@@ -347,9 +341,9 @@ class SetupActivity : AppCompatActivity() {
                     getString(R.string.setup_result_ok, label, p.welcome.name.ifBlank { p.welcome.client }, scopeText(p.welcome), versionNote(p.welcome)),
                     R.color.ok, R.drawable.ic_check,
                 )
-                is Probe.Unauthorized -> Triple(getString(R.string.setup_result_fail, label, p.reason), R.color.error, R.drawable.ic_warning)
-                is Probe.Rejected -> Triple(getString(R.string.setup_result_fail, label, p.reason), R.color.error, R.drawable.ic_warning)
-                is Probe.Unreachable -> Triple(getString(R.string.setup_result_fail, label, p.reason), R.color.warn, R.drawable.ic_warning)
+                is Probe.Unauthorized -> Triple(getString(R.string.setup_result_fail, label, p.reason), R.color.danger, R.drawable.ic_warning)
+                is Probe.Rejected -> Triple(getString(R.string.setup_result_fail, label, p.reason), R.color.danger, R.drawable.ic_warning)
+                is Probe.Unreachable -> Triple(getString(R.string.setup_result_fail, label, p.reason), R.color.attn, R.drawable.ic_warning)
             }
             row.text = text
             row.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)

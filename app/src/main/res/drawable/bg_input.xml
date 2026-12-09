@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 입력 칸. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true"><shape android:shape="rectangle"><solid android:color="@color/fill_1"/><corners android:radius="@dimen/radius_button"/><stroke android:width="@dimen/stroke_emphasis" android:color="@color/accent"/></shape></item>
+    <item><shape android:shape="rectangle"><solid android:color="@color/fill_1"/><corners android:radius="@dimen/radius_button"/></shape></item>
+</selector>

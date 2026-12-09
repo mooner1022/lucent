@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 둘 가운데 하나를 고르는 단추(bg_segment)를 담는 자리: 바탕 위의 채운 면. 곡률은 안쪽 칸의 곡률(radius_xs) + 안쪽 여백(space_xs)이다. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="@color/fill_1"/><corners android:radius="@dimen/radius_s"/></shape>

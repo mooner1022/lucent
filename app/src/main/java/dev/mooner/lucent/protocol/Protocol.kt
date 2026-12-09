@@ -155,6 +155,8 @@ data class Capabilities(
     val seen: Boolean = false,
     /** 앱이 기기가 여럿이어도 한 대화다(결정 0067). 다른 기기에서 한 말이 `sent`로 온다(5.5, 12.8). */
     @SerialName("shared_conversation") val sharedConversation: Boolean = false,
+    /** 멀티 에이전트(결정 0077)를 아는 데몬이다: 에이전트 목록과 대화방 보기(6.10, 6.11, 12.9). 쓸지는 [Work.available]이 정한다. */
+    val agents: Boolean = false,
 )
 
 // ---------------------------------------------------------------- 이모지·스티커(docs/app-expressions.md)
@@ -370,6 +372,14 @@ sealed interface ServerFrame {
     data class Seen(val seq: Long) : ServerFrame
     /** 울리지 않고 놓아 둔(`alert: false`) 이 번호의 프레임을 지금 알려라(번호 없음, 5.5, 11.1). */
     data class Alert(val seq: Long) : ServerFrame
+    /** 에이전트 목록이 바뀌었다(6.10). 내용은 없고, 앱이 `agents.list`를 다시 부른다. */
+    data object AgentsChanged : ServerFrame
+    /** 대화방 목록이나 방의 말이 바뀌었다(6.11). 보고 있는 화면이 그것을 다시 읽는다. */
+    data object RoomsChanged : ServerFrame
+    /** 맡은 일 목록이 바뀌었다(6.9). */
+    data object TasksChanged : ServerFrame
+    /** 메모의 판이 바뀌었다(번호 없음, 6.8). 아는 판보다 크면 앱이 `notes.list`로 다시 읽는다. */
+    data class NotesChanged(val rev: Long) : ServerFrame
     data class Accepted(val id: String?) : ServerFrame
     data class Result(val id: String, val ok: Boolean, val data: JsonElement?, val error: ApiError?) : ServerFrame
     data class Invoke(val id: String, val method: String, val params: JsonElement?) : ServerFrame
@@ -452,6 +462,10 @@ fun parseServerFrame(text: String): ServerFrame {
             )
             "seen" -> ServerFrame.Seen(seq())
             "alert" -> ServerFrame.Alert(seq())
+            "agents" -> ServerFrame.AgentsChanged
+            "rooms" -> ServerFrame.RoomsChanged
+            "tasks" -> ServerFrame.TasksChanged
+            "notes" -> ServerFrame.NotesChanged(long("rev") ?: 0L)
             "typing" -> ServerFrame.Typing
             "accepted" -> ServerFrame.Accepted(str("id"))
             "result" -> ServerFrame.Result(
@@ -593,6 +607,8 @@ object ErrorCodes {
     const val FAILED = "failed"
     /** 같은 일이 이미 돌고 있다(`session.compact`). */
     const val BUSY = "busy"
+    /** 없는 대화방(`rooms.get`, 6.11). */
+    const val NOT_FOUND = "not_found"
 
     // 앱이 `invoke`에 답할 때 쓰는 코드(7.1의 권장 코드).
     /** 사용자나 휴대폰(권한)이 거절했다. */
@@ -622,5 +638,6 @@ fun describeError(code: String, fallback: String = ""): String = when (code) {
     ErrorCodes.UNSUPPORTED -> "이 서버가 지원하지 않는 기능이에요"
     ErrorCodes.BUSY -> "이미 하고 있는 중이에요"
     ErrorCodes.NOT_ACTIVE -> "브라우저 화면 넘겨받기가 끝났어요"
+    ErrorCodes.NOT_FOUND -> "찾을 수 없어요"
     else -> fallback.ifBlank { "처리하지 못했어요" }
 }

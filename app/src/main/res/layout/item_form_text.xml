@@ -1,23 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  입력창의 글 칸. 값을 화면 상태에 저장하지 않고(saveEnabled), 자동 완성에 넘기지 않는다.
-  보이는 글인지 가리는 글인지는 코드가 칸의 종류에 따라 정한다.
+  입력창의 글 칸: 이름은 칸 위에, 고칠 까닭은 칸 아래 한 줄. 값을 화면 상태에 저장하지 않고(saveEnabled), 자동 완성에 넘기지 않는다.
+  보이는 글인지 가리는 글인지는 코드가 칸의 종류에 따라 정한다(가린 글이면 reveal 단추가 나타난다. Fields.concealable).
 -->
-<com.google.android.material.textfield.TextInputLayout
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/inputLayout"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/space_s"
-    android:saveEnabled="false"
-    app:errorEnabled="true">
+    android:layout_marginBottom="@dimen/space_m"
+    android:orientation="vertical"
+    android:saveEnabled="false">
 
-    <com.google.android.material.textfield.TextInputEditText
-        android:id="@+id/input"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:importantForAutofill="no"
-        android:saveEnabled="false"
-        android:singleLine="true"/>
-</com.google.android.material.textfield.TextInputLayout>
+    <TextView
+        android:id="@+id/inputLabel"
+        style="@style/FieldLabel"
+        android:labelFor="@+id/input"
+        tools:text="아이디"/>
+
+    <LinearLayout style="@style/FieldBox.Raised">
+
+        <EditText
+            android:id="@id/input"
+            style="@style/FieldInput"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:saveEnabled="false"/>
+
+        <ImageView
+            android:id="@+id/reveal"
+            android:layout_width="@dimen/control"
+            android:layout_height="@dimen/control"
+            android:background="@drawable/bg_icon_button"
+            android:contentDescription="@string/field_show"
+            android:padding="@dimen/control_pad_icon_m"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_eye"
+            android:visibility="gone"
+            app:tint="@color/text_2"/>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/inputError"
+        style="@style/FieldNote"
+        tools:text="1자 이상 입력해 주세요"
+        tools:visibility="visible"/>
+</LinearLayout>

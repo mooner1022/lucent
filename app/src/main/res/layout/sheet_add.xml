@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   "더하기"(입력창의 + 단추): 위에는 대화에 붙일 것(사진·파일), 아래에는 루시아가 어떻게 일할지(서버가 알려 준
-  명령: 권한 모드, 주 모델). StarLight의 sheet_agent_add와 같은 짜임이다. 포함은 두 겹: 시트 → 타일 | 행 묶음 → 내용.
+  명령: 권한 모드, 주 모델). 포함은 두 겹이다: 시트(뜬 면) → 타일 | 줄의 묶음(뜬 면 위의 면 fill_r, radius_m) → 내용.
+  테두리가 없고, 묶음 안의 줄 사이에만 가는 선이 있다.
 -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -31,11 +32,11 @@
             style="@style/SheetTile">
 
             <ImageView
-                android:layout_width="@dimen/icon_m"
-                android:layout_height="@dimen/icon_m"
+                android:layout_width="@dimen/row_icon"
+                android:layout_height="@dimen/row_icon"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_image"
-                app:tint="@color/sky_deep"/>
+                app:tint="@color/accent_text"/>
 
             <TextView
                 style="@style/SheetTileLabel"
@@ -48,11 +49,11 @@
             android:layout_marginStart="@dimen/space_s">
 
             <ImageView
-                android:layout_width="@dimen/icon_m"
-                android:layout_height="@dimen/icon_m"
+                android:layout_width="@dimen/row_icon"
+                android:layout_height="@dimen/row_icon"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_file"
-                app:tint="@color/sky_deep"/>
+                app:tint="@color/accent_text"/>
 
             <TextView
                 style="@style/SheetTileLabel"
@@ -68,6 +69,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/space_xl"
         android:layout_marginTop="@dimen/space_s"
+        android:textColor="@color/text_2"
         android:visibility="gone"
         tools:text="연결되면 파일을 보낼 수 있어요"
         tools:visibility="visible"/>

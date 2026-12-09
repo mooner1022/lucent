@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 메모 한 장. 색은 backgroundTint로 입힌다. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="@android:color/white"/><corners android:radius="@dimen/radius_m"/></shape>

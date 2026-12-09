@@ -25,9 +25,15 @@ import io.noties.markwon.inlineparser.InlineProcessor
 import io.noties.markwon.inlineparser.MarkwonInlineParserPlugin
 import org.commonmark.node.CustomNode
 import org.commonmark.node.Node
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import androidx.core.view.isVisible
+import dev.mooner.lucent.data.MarkdownBlocks
 
 /**
- * 루시아의 글을 그린다(사양 4장). Discord식 마크다운의 하위 집합: 굵게, 기울임, 코드, 목록, 링크, 인용.
+ * 루시아의 글을 그린다(사양 4장). Discord식 마크다운의 하위 집합: 굵게, 기울임, 코드, 목록, 링크, 인용. 표는 따로 떼어
+ * 제 뷰로 그린다([renderBody], [MarkdownTable]).
  *
  * - HTML로는 해석하지 않는다(Markwon 코어는 HTML 플러그인 없이는 태그를 글자 그대로 둔다).
  * - 링크는 눌렀을 때 주소를 보이고 사용자가 확인해야 연다. `http`·`https`만 연다.
@@ -89,7 +95,7 @@ class Markdown(private val context: Context, private val emoji: EmojiSpans? = nu
                     CodeRuleSpan(
                         typeface = mono,
                         textSize = res.getDimension(R.dimen.text_code),
-                        textColor = context.getColor(R.color.ink),
+                        textColor = context.getColor(R.color.text_1),
                         ruleColor = context.getColor(R.color.line),
                         ruleWidth = res.getDimensionPixelSize(R.dimen.code_rule),
                         margin = res.getDimensionPixelSize(R.dimen.space_m),
@@ -104,13 +110,13 @@ class Markdown(private val context: Context, private val emoji: EmojiSpans? = nu
                 builder
                     .codeTypeface(mono)
                     .codeBlockTypeface(mono)
-                    .codeBackgroundColor(context.getColor(R.color.surface_alt))
-                    .codeBlockBackgroundColor(context.getColor(R.color.surface_alt))
+                    .codeBackgroundColor(context.getColor(R.color.fill_2))
+                    .codeBlockBackgroundColor(context.getColor(R.color.fill_2))
                     .codeTextSize(context.resources.getDimensionPixelSize(R.dimen.text_code))
                     .codeBlockMargin(dp(10))
-                    .linkColor(context.getColor(R.color.sky_deep))
+                    .linkColor(context.getColor(R.color.accent_text))
                     .isLinkUnderlined(true)
-                    .blockQuoteColor(context.getColor(R.color.sky))
+                    .blockQuoteColor(context.getColor(R.color.accent))
                     .bulletWidth(dp(5))
                     .headingBreakHeight(0)
                     .thematicBreakColor(context.getColor(R.color.line))
@@ -119,6 +125,71 @@ class Markdown(private val context: Context, private val emoji: EmojiSpans? = nu
         .build()
 
     private val cache = LruCache<String, Spanned>(CACHE_SIZE)
+
+    /** 글과 표로 갈라 풀어 둔 한 덩이([renderBody]). */
+    private sealed interface Piece {
+        class Text(val text: Spanned) : Piece
+        class Table(val table: MarkdownTable.Prepared) : Piece
+    }
+
+    /** 표가 든 글을 가른 것. 표가 없는 글은 빈 목록으로 적어 두어 다시 가르지 않는다. */
+    private val pieces = LruCache<String, List<Piece>>(PIECES_SIZE)
+
+    /** 표가 든 글이면 글과 표로 가른 덩이들을, 아니면 null을 준다(대부분의 글이 그렇다). */
+    private fun piecesOf(body: String): List<Piece>? {
+        // 표에는 세로줄과 구분 줄의 붙임표가 꼭 있다. 없으면 가를 것도 없다.
+        if ('|' !in body || '-' !in body) return null
+        val known = pieces.get(body)
+        if (known != null) return known.takeIf { it.isNotEmpty() }
+        val blocks = MarkdownBlocks.split(body)
+        val made = if (blocks.none { it is MarkdownBlocks.Block.Table }) emptyList() else blocks.map { block ->
+            when (block) {
+                is MarkdownBlocks.Block.Text -> Piece.Text(markwon.toMarkdown(block.markdown))
+                is MarkdownBlocks.Block.Table -> Piece.Table(MarkdownTable.prepare(this, block))
+            }
+        }
+        pieces.put(body, made)
+        return made.takeIf { it.isNotEmpty() }
+    }
+
+    /**
+     * 루시아의 글 한 편을 그린다. 표가 없으면 [text] 하나에 그리고([render]와 같다), 표가 있으면 글과 표를 [blocks]에 차례로
+     * 놓는다(그때 [text]는 숨는다). 글이 비었으면 둘 다 숨긴다. [onLongClick]은 글과 표의 칸을 길게 눌렀을 때 부른다.
+     */
+    fun renderBody(text: TextView, blocks: LinearLayout, body: String, jumbo: Boolean = false, onLongClick: View.OnLongClickListener? = null) {
+        val parts = if (body.isBlank()) null else piecesOf(body)
+        text.isVisible = parts == null && body.isNotBlank()
+        blocks.isVisible = parts != null
+        text.setOnLongClickListener(onLongClick)
+        if (parts == null) {
+            if (blocks.childCount > 0) {
+                blocks.removeAllViews()
+                blocks.tag = null
+            }
+            if (body.isNotBlank()) render(text, body, jumbo)
+            return
+        }
+        // 같은 글을 다시 그리는 것이면(목록이 줄을 다시 묶을 때) 놓아 둔 것을 그대로 쓴다.
+        if (blocks.tag === parts) return
+        blocks.removeAllViews()
+        blocks.tag = parts
+        val gap = context.resources.getDimensionPixelSize(R.dimen.space_s)
+        for (part in parts) {
+            val view = when (part) {
+                is Piece.Text -> TextView(context, null, 0, R.style.Text_Body).apply {
+                    markwon.setParsedMarkdown(this, part.text)
+                    setOnLongClickListener(onLongClick)
+                }
+                is Piece.Table -> MarkdownTable.view(context, this, part.table, onLongClick)
+            }
+            blocks.addView(
+                view,
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    if (blocks.childCount > 0) topMargin = gap
+                },
+            )
+        }
+    }
 
     /** [jumbo]면(대화의 말풍선) 이모지만 있는 말을 크게 그린다. 카드의 글에는 켜지 않는다. */
     fun render(view: TextView, body: String, jumbo: Boolean = false) {
@@ -143,12 +214,16 @@ class Markdown(private val context: Context, private val emoji: EmojiSpans? = nu
     }
 
     /** 이모지 목록이나 그림이 바뀌었다. 풀어 둔 글을 버려 다음에 다시 풀게 한다. */
-    fun invalidate() = cache.evictAll()
+    fun invalidate() {
+        cache.evictAll()
+        pieces.evictAll()
+    }
 
     private fun dp(value: Int) = (value * context.resources.displayMetrics.density).toInt()
 
     companion object {
         private const val CACHE_SIZE = 200
+        private const val PIECES_SIZE = 60
         private const val JUMBO_KEY = "\u0000"
 
         fun confirmAndOpen(context: Context, link: String) {

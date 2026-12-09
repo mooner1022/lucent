@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 옆에서 들어오는 시트(SideSheet): 뜬 면. 화면 가장자리에서 떨어져 있으므로 네 모서리를 모두 깎는다. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="@color/raised"/><corners android:radius="@dimen/radius_l"/></shape>

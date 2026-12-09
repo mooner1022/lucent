@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  스위치의 자리: 둥근 네모(알약이 아니다). 색은 스타일(Switch)의 trackTint(color/switch_track)가 칠한다: 꺼짐은 fill_3,
+  켜짐은 accent이고, 손잡이가 움직이는 동안 두 색 사이를 지나간다.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <size android:width="@dimen/switch_width" android:height="@dimen/switch_height"/>
+    <solid android:color="@color/fill_3"/>
+    <corners android:radius="@dimen/switch_radius"/>
+</shape>

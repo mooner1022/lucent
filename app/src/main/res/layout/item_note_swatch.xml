@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  메모 색 고르기의 한 칸(sheet_note의 colors에 다섯 개). 누르는 자리(control) 가운데에 색 칸(note_swatch)이 놓이고, 고른 칸에는
+  그 둘레에 잉크색 고리가 생긴다(bg_note_swatch_ring). 색은 NoteSheet가 칸(fill)에 backgroundTint로 입힌다. 칸의 가는
+  테두리는 tint에 물들지 않게 위에 얹는다.
+-->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/control"
+    android:layout_height="@dimen/control"
+    android:background="@drawable/bg_note_swatch_ring"
+    android:clickable="true"
+    android:focusable="true">
+
+    <View
+        android:id="@+id/fill"
+        android:layout_width="@dimen/note_swatch"
+        android:layout_height="@dimen/note_swatch"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_note_swatch"
+        android:foreground="@drawable/bg_note_swatch_edge"
+        android:importantForAccessibility="no"/>
+</FrameLayout>

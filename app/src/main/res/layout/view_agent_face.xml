@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  에이전트의 얼굴(맡은 일·에이전트·대화방의 줄, 대화방의 말). 정한 그림이 있으면 그림, 없으면 이름의 첫 글자를 하늘 안개 면에.
+  둘 다 다른 이미지와 같은 모서리(radius_image)다. 무엇을 보일지는 AgentFaces가 정한다.
+-->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="@dimen/avatar_list"
+    android:layout_height="@dimen/avatar_list">
+
+    <TextView
+        android:id="@+id/faceMark"
+        style="@style/Text.Section"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_tile"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:textColor="@color/accent_text"
+        tools:text="스"/>
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/facePicture"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Lucent.Image"/>
+</FrameLayout>

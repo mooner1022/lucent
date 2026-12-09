@@ -28,7 +28,7 @@
             style="@style/Text.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="@dimen/space_xl"
+            android:paddingHorizontal="@dimen/gutter"
             android:paddingBottom="@dimen/space_l"
             android:textIsSelectable="true"
             tools:text="오늘 3시에 회의가 있어요."/>

@@ -5,12 +5,11 @@ import dev.mooner.lucent.net.LinkState
 import dev.mooner.lucent.protocol.ErrorCodes
 import dev.mooner.lucent.protocol.Welcome
 import dev.mooner.lucent.ui.chat.ChatScene
-import dev.mooner.lucent.ui.chat.ChatScene.Header
 import dev.mooner.lucent.ui.chat.ChatScene.Hint
 import dev.mooner.lucent.ui.chat.ChatScene.Input
 import dev.mooner.lucent.ui.chat.ChatScene.Slot
 import dev.mooner.lucent.ui.chat.ChatScene.Status
-import dev.mooner.lucent.ui.sky.Mood
+import dev.mooner.lucent.ui.header.Mood
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -26,15 +25,25 @@ class ChatSceneTest {
     /** 방금까지 대화하던 중인 평소 상태. */
     private fun input(
         link: LinkState = online, typing: Boolean = false, activity: String? = null,
-        pending: Int = 0, pendingOnScreen: Boolean = false, draft: Boolean = false, atBottom: Boolean = true,
-        keyboard: Boolean = false, lastItemAt: Long? = now - 60_000,
-    ) = Input(link, typing, activity, pending, if (pending > 0) "메일 보내기" else "", pendingOnScreen, draft, atBottom, keyboard, lastItemAt, now)
+        pending: Int = 0, pendingOnScreen: Boolean = false, atBottom: Boolean = true, tasks: Int = 0,
+    ) = Input(link, typing, activity, tasks, pending, if (pending > 0) "메일 보내기" else "", pendingOnScreen, atBottom)
+
+    @Test fun `뒤에서 도는 맡은 일 - 다른 할 말이 없을 때만 상태 줄에 적힌다`() {
+        assertEquals(Status.Tasks(2), ChatScene.of(input(tasks = 2)).status)
+        // 지금 하는 일, 쓰는 중, 승인 대기가 먼저다.
+        assertEquals(Status.Working("메일함을 확인하고 있어요"), ChatScene.of(input(tasks = 2, activity = "메일함을 확인하고 있어요")).status)
+        assertEquals(Status.Typing, ChatScene.of(input(tasks = 2, typing = true)).status)
+        assertEquals(Status.Pending(1), ChatScene.of(input(tasks = 2, pending = 1)).status)
+        // 연결이 없으면 맡은 일을 알 수 없다.
+        assertTrue(ChatScene.of(input(link = LinkState.Idle, tasks = 2)).status !is Status.Tasks)
+        // 도는 일이 있어도 기색은 고요하다(루시아가 이 대화에서 일하는 것이 아니다).
+        assertEquals(Mood.CALM, ChatScene.of(input(tasks = 2)).mood)
+    }
 
     @Test fun `평소 - 고요하고 상황 자리는 비어 있다`() {
         val s = ChatScene.of(input())
         assertEquals(Mood.CALM, s.mood)
         assertEquals(Status.Online(Route.HOME), s.status)
-        assertEquals(Header.COMPACT, s.header)
         assertEquals(Slot.None, s.slot)
         assertEquals(Hint.NORMAL, s.hint)
         assertTrue(s.canSend)
@@ -69,20 +78,6 @@ class ChatSceneTest {
         assertEquals(Slot.Approval(1, "메일 보내기"), s.slot)
     }
 
-    @Test fun `한동안 조용했으면 말을 권한다 - 대화가 비어 있을 때도`() {
-        assertEquals(Slot.Suggest, ChatScene.of(input(lastItemAt = now - ChatScene.QUIET_MS)).slot)
-        assertEquals(Slot.Suggest, ChatScene.of(input(lastItemAt = null)).slot)
-        assertEquals(Slot.None, ChatScene.of(input(lastItemAt = now - ChatScene.QUIET_MS + 1)).slot)
-    }
-
-    @Test fun `권하는 말은 방해가 되면 나오지 않는다`() {
-        val quiet = now - ChatScene.QUIET_MS
-        assertEquals(Slot.None, ChatScene.of(input(lastItemAt = quiet, draft = true)).slot)
-        assertEquals(Slot.None, ChatScene.of(input(lastItemAt = quiet, atBottom = false)).slot)
-        assertEquals(Slot.None, ChatScene.of(input(lastItemAt = quiet, typing = true)).slot)
-        assertEquals(Slot.None, ChatScene.of(input(lastItemAt = quiet, pending = 1, pendingOnScreen = true)).slot)
-    }
-
     @Test fun `연결이 끊기면 상황 자리가 다시 시도를 권하고 입력창이 이유를 말한다`() {
         val s = ChatScene.of(input(link = LinkState.Waiting("닿지 않음", now + 8_000), pending = 1, typing = true))
         assertEquals(Mood.OFFLINE, s.mood)
@@ -100,7 +95,7 @@ class ChatSceneTest {
 
     @Test fun `연결하는 중에는 기다린다 - 상황 자리도 비운다`() {
         for (link in listOf(LinkState.Connecting(Route.HOME), LinkState.Idle)) {
-            val s = ChatScene.of(input(link = link, lastItemAt = null))
+            val s = ChatScene.of(input(link = link))
             assertEquals(Mood.CONNECTING, s.mood)
             assertEquals(Status.Connecting, s.status)
             assertEquals(Slot.None, s.slot)
@@ -114,25 +109,6 @@ class ChatSceneTest {
         assertEquals(Status.Blocked(ErrorCodes.UNAUTHORIZED), s.status)
         assertEquals(ErrorCodes.UNAUTHORIZED, s.blockedCode)
         assertEquals(Slot.None, s.slot)
-    }
-
-    @Test fun `조용하다 돌아오면 머리말이 인사한다 - 대화가 시작되면 줄어든다`() {
-        val quiet = now - ChatScene.QUIET_MS
-        assertEquals(Header.GREETING, ChatScene.of(input(lastItemAt = quiet)).header)
-        assertEquals(Header.GREETING, ChatScene.of(input(lastItemAt = null)).header)
-        // 승인 대기가 있어도 인사는 한다(상태 줄과 상황 자리가 대기를 말한다).
-        assertEquals(Header.GREETING, ChatScene.of(input(lastItemAt = quiet, pending = 1)).header)
-
-        assertEquals(Header.COMPACT, ChatScene.of(input(lastItemAt = now - 60_000)).header)
-        assertEquals(Header.COMPACT, ChatScene.of(input(lastItemAt = quiet, draft = true)).header)
-        assertEquals(Header.COMPACT, ChatScene.of(input(lastItemAt = quiet, keyboard = true)).header)
-        assertEquals(Header.COMPACT, ChatScene.of(input(lastItemAt = quiet, typing = true)).header)
-        assertEquals(Header.COMPACT, ChatScene.of(input(lastItemAt = quiet, atBottom = false)).header)
-        assertEquals(Header.COMPACT, ChatScene.of(input(lastItemAt = quiet, link = LinkState.Waiting("닿지 않음", now + 1_000))).header)
-    }
-
-    @Test fun `키보드가 올라와 있으면 권하는 말도 물러난다`() {
-        assertEquals(Slot.None, ChatScene.of(input(lastItemAt = now - ChatScene.QUIET_MS, keyboard = true)).slot)
     }
 
     @Test fun `끝으로 가는 단추 - 멀리 올라와 있으면 화살표, 그사이 새 말이 왔으면 새 메시지`() {

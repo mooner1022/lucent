@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  그림을 크게 보는 화면: 화면 가득 그림 하나, 위에 닫기와 이름. 두 손가락으로 키우고 줄이며, 두 번 누르면 확대된다.
+  그림을 크게 보는 화면: 어두운 바탕에 그림 하나, 위에 닫기와 이름 한 줄(다른 화면의 머리말과 같은 높이). 두 손가락으로 키우고 줄이며, 두 번 누르면 확대된다.
   멈춘 그림은 조각내어 올리는 뷰(zoom)가, 움직이는 그림과 그 뷰가 풀지 못하는 그림은 보통의 뷰(still)가 그린다.
 -->
 <LinearLayout
@@ -18,26 +18,27 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="@dimen/space_xs"
-        android:paddingEnd="@dimen/gutter">
+        android:paddingStart="@dimen/space_s"
+        android:paddingEnd="@dimen/space_s">
 
         <ImageButton
             android:id="@+id/close"
             style="@style/IconButton"
             android:contentDescription="@string/viewer_close"
             android:src="@drawable/ic_close"
-            app:tint="@color/band_white"/>
+            app:tint="@color/on_viewer"/>
 
         <TextView
             android:id="@+id/title"
-            style="@style/Text.Section"
+            style="@style/Text.Title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/space_xs"
+            android:layout_marginEnd="@dimen/space_m"
             android:layout_weight="1"
             android:ellipsize="middle"
             android:maxLines="1"
-            android:textColor="@color/band_white"
+            android:textColor="@color/on_viewer"
             tools:text="긴 화면.png"/>
     </LinearLayout>
 

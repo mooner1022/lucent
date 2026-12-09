@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  대화방의 말(사양 12.9): 말풍선 없이 바탕에 바로 쓰고, 묶음 위에 작은 얼굴 · 이름 · 종류 표지와 때를 단다(대화의 루시아 말과 같은
+  꼴). 누가 한 말이든 같은 자리에 놓는다: 사용자의 대화가 아니므로 내 말풍선의 자리와 색을 쓰지 않는다.
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/gutter"
+    android:paddingTop="@dimen/space_xl">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_s"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <include
+            android:id="@+id/face"
+            layout="@layout/view_agent_face"
+            android:layout_width="@dimen/avatar_inline"
+            android:layout_height="@dimen/avatar_inline"/>
+
+        <TextView
+            android:id="@+id/name"
+            style="@style/Text.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_s"
+            android:ellipsize="end"
+            android:fontFamily="@font/wantedsans_bold"
+            android:maxLines="1"
+            android:textColor="@color/text_1"
+            tools:text="스카우트"/>
+
+        <TextView
+            android:id="@+id/meta"
+            style="@style/Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_s"
+            android:maxLines="1"
+            tools:text="보고 · 3분 전"/>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/text"
+        style="@style/Text.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:text="조사를 마쳤어요."/>
+
+    <!-- 표가 든 글은 글과 표로 갈라 여기에 차례로 놓는다(Markdown.renderBody). 그때 위의 글 칸은 숨는다. -->
+    <LinearLayout
+        android:id="@+id/blocks"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"/>
+
+    <LinearLayout
+        android:id="@+id/files"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"/>
+</LinearLayout>

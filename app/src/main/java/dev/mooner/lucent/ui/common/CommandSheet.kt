@@ -152,7 +152,11 @@ object CommandSheet {
                 row.root.isEnabled = enabled
                 row.root.isClickable = enabled
                 row.root.alpha = if (changeable || option == current) 1f else LOCKED_ALPHA
-                if (enabled) row.root.setOnClickListener { change(option); renderAll() }
+                if (enabled) row.root.setOnClickListener {
+                    Haptics.tick(it)
+                    change(option)
+                    renderAll()
+                }
             }
 
             val note = when {
@@ -165,7 +169,7 @@ object CommandSheet {
             }
             binding.note.isVisible = note != null
             binding.note.text = note
-            binding.note.setTextColor(activity.getColor(if (failure != null) R.color.error else R.color.ink_faint))
+            binding.note.setTextColor(activity.getColor(if (failure != null) R.color.danger else R.color.text_3))
         }
 
         /** 선택지 자리에 놓이는 한 가지 일. 단추의 글이 null이면 그 단추는 없다. */
@@ -187,7 +191,7 @@ object CommandSheet {
             }
             binding.note.isVisible = note != null
             binding.note.text = note
-            binding.note.setTextColor(activity.getColor(R.color.ink_faint))
+            binding.note.setTextColor(activity.getColor(R.color.text_3))
         }
 
         renderAll = render@{

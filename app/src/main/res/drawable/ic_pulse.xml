@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 움직임(맥박의 선). 다른 ic_*와 같은 24dp 선 꼴(굵기 1.75, 둥근 끝)이고 놓는 자리에서 칠한다. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M3 12.5h3.5l2.5-6.5 4.5 12 2.5-5.5H21"
+        android:strokeColor="@color/text_1"
+        android:strokeWidth="1.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"/>
+</vector>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  스위치의 손잡이: 흰 둥근 네모. 둘레의 빈 자리(switch_gap)까지가 이 그림의 크기라서, 스위치가 손잡이를 자리의 높이에 맞춰
+  놓아도 가장자리와 그만큼 떨어진다. 켜짐·꺼짐에 따라 달라지는 것은 놓이는 곳뿐이다.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:bottom="@dimen/switch_gap"
+        android:left="@dimen/switch_gap"
+        android:right="@dimen/switch_gap"
+        android:top="@dimen/switch_gap">
+        <shape android:shape="rectangle">
+            <size android:width="@dimen/switch_thumb" android:height="@dimen/switch_thumb"/>
+            <solid android:color="@color/on_accent"/>
+            <corners android:radius="@dimen/switch_thumb_radius"/>
+        </shape>
+    </item>
+</layer-list>

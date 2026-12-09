@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  자리(맡은 일 · 메모 · 설정)의 공통 틀(design.md 6장, TabPage). 큰 제목과 그 곁의 옅은 꽃은 내용과 함께 굴러 올라가고,
+  그러면 위에 작은 제목이 든 띠가 나타난다. 바 위 자리(slot)에는 그 화면의 도구 하나가 놓인다.
+-->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/canvas">
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/column"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!--
+              머리: 꽃은 오른쪽 가장자리에 걸치고(조금 잘린다) 위로는 상태 표시줄 바로 아래에서 시작한다(TabPage가 내린다).
+              제목은 왼쪽에 놓인다. 꽃은 누르는 것과 겹치지 않는다.
+            -->
+            <FrameLayout
+                android:id="@+id/head"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <ImageView
+                    android:id="@+id/blossom"
+                    android:layout_width="@dimen/tab_blossom"
+                    android:layout_height="@dimen/tab_blossom"
+                    android:layout_gravity="top|end"
+                    android:importantForAccessibility="no"
+                    android:rotation="16"
+                    android:src="@drawable/deco_blossom"/>
+
+                <LinearLayout
+                    android:id="@+id/titleRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="true"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/gutter"
+                    android:paddingBottom="@dimen/space_l">
+
+                    <TextView
+                        android:id="@+id/title"
+                        style="@style/Text.Display"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        tools:text="맡은 일"/>
+
+                    <!-- 제목 곁의 작은 수(메모가 몇 장인지). 없으면 숨긴다. -->
+                    <TextView
+                        android:id="@+id/count"
+                        style="@style/Text.BodyS"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_s"
+                        android:textColor="@color/text_3"
+                        android:visibility="gone"
+                        tools:text="6"
+                        tools:visibility="visible"/>
+                </LinearLayout>
+            </FrameLayout>
+
+            <LinearLayout
+                android:id="@+id/body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"/>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- 내용이 올라가면 나타나는 띠: 작은 제목과 그 아래의 가는 선. -->
+    <LinearLayout
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:alpha="0"
+        android:background="@color/canvas"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/barTitle"
+            style="@style/Text.Title"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tab_head_space"
+            android:gravity="center_vertical"
+            android:importantForAccessibility="no"
+            android:paddingHorizontal="@dimen/gutter"
+            tools:text="맡은 일"/>
+
+        <View style="@style/Hairline"/>
+    </LinearLayout>
+
+    <!-- 바 위 자리: 그 화면의 도구 하나(맡은 일의 갈래 바, 새 메모). 비어 있으면 자리도 없다. -->
+    <FrameLayout
+        android:id="@+id/slot"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:padding="@dimen/space_s"/>
+</FrameLayout>

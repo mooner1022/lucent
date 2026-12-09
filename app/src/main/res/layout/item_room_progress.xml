@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 대화방의 진행 알림: 말풍선도 얼굴도 없이 작고 옅은 한 줄. -->
+<TextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/line"
+    style="@style/Text.Label"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:maxLines="3"
+    android:paddingHorizontal="@dimen/gutter"
+    android:paddingTop="@dimen/space_m"
+    android:textColor="@color/text_3"
+    tools:text="진행 · 두 번째 모델의 가격을 찾는 중 · 3분 전"/>

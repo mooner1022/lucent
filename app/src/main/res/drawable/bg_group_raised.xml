@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 뜬 면(시트, 옆 판) 위의 묶음. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="@color/fill_r"/><corners android:radius="@dimen/radius_m"/></shape>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 갈래 바의 칸과 "지금": 고른 칸은 붓꽃색이 아니라 잉크의 면이다. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true"><shape android:shape="rectangle"><solid android:color="@color/fill_r"/><corners android:radius="@dimen/radius_bar_item"/></shape></item>
+    <item><shape android:shape="rectangle"><solid android:color="@android:color/transparent"/><corners android:radius="@dimen/radius_bar_item"/></shape></item>
+</selector>

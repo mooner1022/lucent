@@ -1,33 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 파일 줄: 상자 없이 아이콘 자리(radius_image) · 이름/크기 · 저장. -->
+<!--
+  파일 줄: 누를 수 있는 채운 면 하나(bg_fill_press: fill_1, radius_m, 테두리 없음). 선 아이콘 · 이름과 크기·종류 · 저장.
+  아이콘은 종류에 따라 놓는 쪽이 바꾼다(FileIcons). 그림 파일은 이 줄이 아니라 그림 그대로 보인다(item_image).
+  저장 단추(control)는 면의 위·아래·끝에서 같은 거리(space_s)만큼 들어가 있다.
+-->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:layout_marginTop="@dimen/space_m"
-    android:foreground="?attr/selectableItemBackground"
+    android:layout_marginTop="@dimen/space_s"
+    android:background="@drawable/bg_fill_press"
     android:gravity="center_vertical"
     android:minWidth="@dimen/file_row_min_width"
-    android:orientation="horizontal">
+    android:minHeight="@dimen/row_min_height"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/row_pad"
+    android:paddingEnd="@dimen/space_s">
 
     <ImageView
         android:id="@+id/thumb"
-        android:layout_width="@dimen/thumb"
-        android:layout_height="@dimen/thumb"
-        android:background="@drawable/bg_tile"
+        android:layout_width="@dimen/row_icon"
+        android:layout_height="@dimen/row_icon"
         android:importantForAccessibility="no"
-        android:scaleType="center"
+        android:scaleType="fitCenter"
         android:src="@drawable/ic_file"
-        app:tint="@color/sky_deep"/>
+        app:tint="@color/accent_text"/>
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/space_m"
         android:layout_weight="1"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingVertical="@dimen/space_s">
 
         <TextView
             android:id="@+id/name"
@@ -45,13 +52,20 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xs"
+            android:fontFeatureSettings="tnum"
+            android:textColor="@color/text_2"
             tools:text="1.8 KB · 텍스트"/>
     </LinearLayout>
 
     <ImageButton
         android:id="@+id/save"
-        style="@style/IconButton"
+        android:layout_width="@dimen/control"
+        android:layout_height="@dimen/control"
+        android:layout_marginStart="@dimen/space_xs"
+        android:background="@drawable/bg_icon_button"
         android:contentDescription="@string/file_save"
+        android:padding="@dimen/control_pad_icon_m"
+        android:scaleType="centerInside"
         android:src="@drawable/ic_download"
-        app:tint="@color/sky_deep"/>
+        app:tint="@color/text_2"/>
 </LinearLayout>

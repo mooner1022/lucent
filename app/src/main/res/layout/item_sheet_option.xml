@@ -21,7 +21,7 @@
         android:contentDescription="@string/option_current"
         android:src="@drawable/ic_check"
         android:visibility="invisible"
-        app:tint="@color/sky_deep"/>
+        app:tint="@color/accent_text"/>
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/optionBusy"
@@ -30,7 +30,7 @@
         android:layout_marginStart="@dimen/space_s"
         android:indeterminate="true"
         android:visibility="gone"
-        app:indicatorColor="@color/sky_deep"
+        app:indicatorColor="@color/accent_text"
         app:indicatorSize="@dimen/icon_s"
         app:trackThickness="@dimen/stroke_emphasis"/>
 </LinearLayout>

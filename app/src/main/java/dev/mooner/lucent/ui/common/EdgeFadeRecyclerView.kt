@@ -2,13 +2,6 @@ package dev.mooner.lucent.ui.common
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.LinearGradient
-import android.graphics.Matrix
-import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
-import android.graphics.Shader
 import android.util.AttributeSet
 import androidx.recyclerview.widget.RecyclerView
 import dev.mooner.lucent.R
@@ -23,7 +16,7 @@ import dev.mooner.lucent.R
  * 아래는 목록의 맨 아래(아래 여백 안으로 굴러 들어온 줄도 같이 스러진다).
  *
  * 뷰가 본래 가진 "스러지는 가장자리"를 쓰지 않고 직접 그린다: 그것은 스러지는 자리를 여백 기준으로만 잡고, 일부 기기에서
- * 목록 전체의 색이 달라진다. 여기서는 스러질 것이 있을 때만 목록을 따로 그려 두 끝을 옅게 지운다.
+ * 목록 전체의 색이 달라진다. 여기서는 스러질 것이 있을 때만 목록을 따로 그려 두 끝을 옅게 지운다([EdgeFade]).
  */
 class EdgeFadeRecyclerView @JvmOverloads constructor(
     context: Context,
@@ -40,13 +33,7 @@ class EdgeFadeRecyclerView @JvmOverloads constructor(
 
     private val fade = resources.getDimensionPixelSize(R.dimen.edge_fade)
 
-    /** 높이 1짜리 "불투명 → 투명". 그릴 때 길이와 방향을 맞춘다. 그려 둔 내용을 이만큼 지운다. */
-    private val shader = LinearGradient(0f, 0f, 0f, 1f, Color.BLACK, Color.TRANSPARENT, Shader.TileMode.CLAMP)
-    private val matrix = Matrix()
-    private val eraser = Paint().apply {
-        xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
-        shader = this@EdgeFadeRecyclerView.shader
-    }
+    private val edges = EdgeFade()
 
     /**
      * 맨 처음 줄이 제자리에 있으면 0, 머리말 밑으로 들어간 만큼 짙어진다. 목록이 어림하는 스크롤 값은 줄의 높이가
@@ -75,20 +62,9 @@ class EdgeFadeRecyclerView @JvmOverloads constructor(
         val line = (paddingTop - topGap).toFloat()
         val saved = canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
         super.dispatchDraw(canvas)
-        if (topLength >= 1f) {
-            // 머리말의 아랫선에서 다 지워지고, 아래로 내려오며 되살아난다.
-            matrix.setScale(1f, topLength)
-            matrix.postTranslate(0f, line)
-            shader.setLocalMatrix(matrix)
-            canvas.drawRect(0f, line, width.toFloat(), line + topLength, eraser)
-        }
-        if (bottomLength >= 1f) {
-            // 목록의 맨 아래에서 다 지워지고, 위로 올라가며 되살아난다.
-            matrix.setScale(1f, -bottomLength)
-            matrix.postTranslate(0f, height.toFloat())
-            shader.setLocalMatrix(matrix)
-            canvas.drawRect(0f, height - bottomLength, width.toFloat(), height.toFloat(), eraser)
-        }
+        // 위는 머리말의 아랫선에서, 아래는 목록의 맨 아래에서 다 지워진다.
+        if (topLength >= 1f) edges.top(canvas, line, topLength, width.toFloat())
+        if (bottomLength >= 1f) edges.bottom(canvas, height.toFloat(), bottomLength, width.toFloat())
         canvas.restoreToCount(saved)
     }
 }

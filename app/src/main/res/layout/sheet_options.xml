@@ -34,9 +34,9 @@
                 style="@style/Text.BodyS"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/space_xl"
+                android:layout_marginHorizontal="@dimen/gutter"
                 android:layout_marginTop="@dimen/space_s"
-                android:textColor="@color/ink_muted"
+                android:textColor="@color/text_2"
                 tools:text="권한 모드: 기본 — 위험한 도구는 승인 카드를 거쳐요."/>
 
             <LinearLayout
@@ -53,7 +53,7 @@
                 android:id="@+id/panel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/space_xl"
+                android:layout_marginHorizontal="@dimen/gutter"
                 android:layout_marginTop="@dimen/space_m"
                 android:orientation="vertical"
                 android:visibility="gone"
@@ -66,14 +66,14 @@
                     android:layout_marginBottom="@dimen/space_m"
                     android:indeterminate="true"
                     android:visibility="gone"
-                    app:indicatorColor="@color/sky_deep"
+                    app:indicatorColor="@color/accent_text"
                     app:indicatorSize="@dimen/icon_m"
-                    app:trackColor="@color/sky_wash"
+                    app:trackColor="@color/accent_soft"
                     app:trackThickness="@dimen/stroke_emphasis"/>
 
                 <TextView
                     android:id="@+id/panelTitle"
-                    style="@style/Text.Section"
+                    style="@style/Text.Title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     tools:text="Opus 모델로 바꿀까요?"/>
@@ -84,7 +84,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_s"
-                    android:textColor="@color/ink_muted"
+                    android:textColor="@color/text_2"
                     tools:text="바꾸기 전에 대화를 정리하면 새 모델이 다시 읽을 양이 줄어요."/>
 
                 <TextView
@@ -114,7 +114,7 @@
                 style="@style/Text.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/space_xl"
+                android:layout_marginHorizontal="@dimen/gutter"
                 android:layout_marginTop="@dimen/space_m"
                 android:visibility="gone"
                 tools:text="바꾸면 Discord DM에도 기록이 남아요."

@@ -35,9 +35,16 @@ class ImageViewerActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityImageViewerBinding
 
+    override fun finish() {
+        super.finish()
+        Motion.fadeOut(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableAppEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // 그림은 옆에서 밀려 들어오지 않고 제자리에서 드러난다.
+        Motion.fadeThrough(this)
         val file = intent.getStringExtra(EXTRA_PATH)?.let(::File)?.takeIf(::isOurs)
         if (file == null) {
             finish()
@@ -45,16 +52,17 @@ class ImageViewerActivity : AppCompatActivity() {
         }
         binding = ActivityImageViewerBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        // 바탕은 창이 칠한다(테마의 종이색 위에 한 겹 더 칠하지 않는다).
+        // 바탕은 창이 칠한다(테마의 바탕색 위에 한 겹 더 칠하지 않는다).
         window.setBackgroundDrawable(getColor(R.color.viewer_backdrop).toDrawable())
         // 바탕이 늘 어두우므로 시스템 막대의 아이콘은 밝게 둔다.
         WindowCompat.getInsetsController(window, binding.root).run {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
         }
+        val headerHeight = resources.getDimensionPixelSize(R.dimen.header_page)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            binding.bar.updatePadding(top = bars.top)
+            placeHeader(binding.bar, bars.top, headerHeight)
             binding.root.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
             insets
         }
@@ -83,7 +91,7 @@ class ImageViewerActivity : AppCompatActivity() {
         view.isVisible = true
         view.orientation = SubsamplingScaleImageView.ORIENTATION_USE_EXIF
         view.setMinimumScaleType(SubsamplingScaleImageView.SCALE_TYPE_CENTER_INSIDE)
-        view.setDoubleTapZoomDuration(if (Motion.enabled(this)) ZOOM_MS else 1)
+        view.setDoubleTapZoomDuration(if (Motion.enabled(this)) Motion.STANDARD.toInt() else 1)
         view.setOnImageEventListener(object : SubsamplingScaleImageView.DefaultOnImageEventListener() {
             override fun onReady() {
                 if (view.width <= 0 || view.sWidth <= 0) return
@@ -129,7 +137,6 @@ class ImageViewerActivity : AppCompatActivity() {
         private const val EXTRA_TITLE = "title"
         private const val MAX_SCALE = 4f
         private const val DOUBLE_TAP = 2.5f
-        private const val ZOOM_MS = 220
 
         fun start(context: Context, file: File, title: String) {
             context.startActivity(

@@ -58,13 +58,13 @@ class Notifier(private val context: Context, private val settings: AppSettings) 
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_MESSAGES, context.getString(R.string.channel_messages), NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = context.getString(R.string.channel_messages_desc)
-                lightColor = context.getColor(R.color.sky)
+                lightColor = context.getColor(R.color.accent)
             },
         )
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_APPROVALS, context.getString(R.string.channel_approvals), NotificationManager.IMPORTANCE_HIGH).apply {
                 description = context.getString(R.string.channel_approvals_desc)
-                lightColor = context.getColor(R.color.sky)
+                lightColor = context.getColor(R.color.accent)
             },
         )
     }

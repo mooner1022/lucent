@@ -1,5 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/line"/>
-    <corners android:radius="@dimen/sheet_handle_height"/>
-</shape>
+<!-- 시트의 손잡이. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="@color/fill_3"/><corners android:radius="@dimen/sheet_handle_height"/></shape>

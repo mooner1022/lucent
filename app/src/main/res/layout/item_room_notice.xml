@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 대화방의 데몬 알림(시작, 멈춤, 시간·예산 초과): 가운데 작은 줄(바탕에 바로 쓴다). -->
+<TextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/line"
+    style="@style/Text.Caption"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:paddingHorizontal="@dimen/gutter"
+    android:paddingTop="@dimen/space_l"
+    tools:text="예산을 넘어 실행을 멈췄습니다 · 2시간 전"/>

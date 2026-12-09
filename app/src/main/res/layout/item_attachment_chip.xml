@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  보낼 파일 한 개: 입력창 위에 놓이는 칩. 올리는 중이면 아이콘 자리에 진행 고리가 돈다.
+  보낼 파일 한 개: 입력창 안, 글 칸 위에 놓이는 칩. 입력창이 채운 면이라 칩은 바탕색으로 뚫는다(bg_chip_composer).
+  올리는 중이면 아이콘 자리에 진행 고리가 돈다.
   그림이면 맨 앞에 작은 그림이 놓이고(칩의 앞 여백은 코드가 space_xs로 줄인다), 아이콘 자리는 올리는 중이거나 올리지
   못했을 때만 보인다.
 -->
@@ -11,18 +12,18 @@
     android:layout_width="wrap_content"
     android:layout_height="@dimen/chip_height"
     android:layout_marginEnd="@dimen/space_s"
-    android:background="@drawable/bg_chip"
+    android:background="@drawable/bg_chip_composer"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingStart="@dimen/space_m"
-    android:paddingEnd="0dp">
+    android:paddingEnd="@dimen/space_none">
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/thumb"
         android:layout_width="@dimen/chip_thumb"
         android:layout_height="@dimen/chip_thumb"
         android:layout_marginEnd="@dimen/space_s"
-        android:background="@color/sky_wash"
+        android:background="@color/accent_soft"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
         android:visibility="gone"
@@ -39,7 +40,7 @@
             android:layout_height="match_parent"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_file"
-            app:tint="@color/sky_deep"/>
+            app:tint="@color/accent_text"/>
 
         <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/progress"
@@ -48,9 +49,9 @@
             android:indeterminate="false"
             android:max="100"
             android:visibility="gone"
-            app:indicatorColor="@color/sky_deep"
+            app:indicatorColor="@color/accent_text"
             app:indicatorSize="@dimen/icon_s"
-            app:trackColor="@color/surface_alt"
+            app:trackColor="@color/fill_2"
             app:trackThickness="@dimen/stroke_emphasis"
             tools:progress="40"
             tools:visibility="visible"/>
@@ -65,17 +66,17 @@
         android:ellipsize="middle"
         android:maxWidth="@dimen/chip_text_max_width"
         android:maxLines="1"
-        android:textColor="@color/ink"
+        android:textColor="@color/text_1"
         tools:text="영수증.jpg"/>
 
     <ImageButton
         android:id="@+id/remove"
         android:layout_width="@dimen/chip_height"
         android:layout_height="@dimen/chip_height"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        android:background="@drawable/bg_icon_button"
         android:contentDescription="@string/attachment_remove"
         android:padding="@dimen/space_m"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_close"
-        app:tint="@color/ink_faint"/>
+        app:tint="@color/text_3"/>
 </LinearLayout>
